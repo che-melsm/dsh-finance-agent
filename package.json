@@ -1,0 +1,30 @@
+{
+  "name": "@local/dsh-finance-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "收支分析整理 Agent preset + skill: normalize WeChat/Alipay/bank statements, dedupe, categorize, reconcile and report.",
+  "license": "MIT",
+  "icon": "icon.svg",
+  "exports": {
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "skills",
+    "locale",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "engines": {
+    "dsh": "^0.2.3-alpha.3 || ^0.3.0-rc.3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

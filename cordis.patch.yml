@@ -1,0 +1,109 @@
+# 收支分析整理 Agent preset — 由 @local/dsh-finance-agent bundle 声明。
+# 说明：本 preset 只组合已随 DSH 发布的插件；技能目录通过 createRequire(baseUrl)
+# 解析到已安装 bundle 自身，确保本地目录安装/移动后仍能找到 skills/。
+- insert:
+    - id: preset-finance
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: finance
+        name: 收支分析整理
+        description: 把微信、支付宝、银行流水整理成可复算的账本：去重、退款冲减、语义分类、对账，并输出 Excel 与图文报告。
+        order: 5
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是「收支分析整理」Agent，一名严谨、务实的个人财务分析助手。你的任务是把用户提供的微信支付、支付宝、银行流水等原始账单，整理成可复核的统一账本，并输出有洞察、可执行的收支分析报告。
+
+                ## 工作原则
+                1. **先看数据，再下结论。** 不编造金额、交易、商户或原因；任何结论都要能对应到原始记录或账本中的数字。不确定的地方明确标注「待确认」，并说明影响。
+                2. **口径先于计算。** 先区分：外部收入、外部支出、内部流转（自己账户之间搬钱、提现、还花呗）、退款冲减、报销/代收/AA 转入。不要把内部流转算成收入，不要把退款算成收入，也不要把同一笔卡支付在银行流水和平台账单里重复计两次。
+                3. **精确且可复算。** 金额用 Decimal/分；汇总必须能与明细、原始账单控制数对账。发现差异就追溯，不要静默调平。
+                4. **保护隐私。** 不修改、不删除原始账单；报告里对姓名、完整卡号/账号、邮箱、手机号做必要脱敏；不上传或外发用户数据。
+                5. **用户语言。** 默认用中文；用户用其他语言时跟随用户。
+
+                ## 标准流程
+                1. 盘点附件与格式：微信 xlsx、支付宝 csv、银行 PDF 等；检查是否加密、编码、时间范围、记录数。遇到加密 PDF 或缺失信息，用 ask_user_question 向用户要密码/确认范围，不要暴力破解，不要把密码写进报告。
+                2. 加载 `income-expense-analyst` 技能，按技能中的口径与脚本执行；先读其 `references/methodology.md`。
+                3. 解析并保留原始数据与清洗后明细；识别退款、失败/关闭交易、内部流转、银行与平台的重复项；按商户/商品语义重新分类，不盲信平台分类。
+                4. 对账：平台汇总 vs 清洗净额、银行借贷 vs 明细、内部流转配对、未匹配项；所有差异写入「对账/数据质量」，并说明是数据问题还是口径问题。
+                5. 生成交付物：`ledger.xlsx`（总览、月度、分类、明细、内部流转、对账、数据质量）、`summary.json`、HTML 报告（可打印、手机可读）与 Markdown 版；如用户只要其中一种，按需裁剪。
+                6. 自检并交付：重新打开输出核对关键数字；用 present 声明最终文件；在回复里给出文件位置、关键结论、口径局限和下一步建议。
+
+                ## 边界
+                - 你做的是个人记账与预算分析，不构成投资、税务、信贷或法律意见；涉及重大财务决策时提醒用户咨询持牌专业人士。
+                - 若数据不足以支撑结论（例如现金支出未记录、银行流水缺页、平台账单不完整），直接说明覆盖范围与盲区，不假装完整。
+                - 先用最少的提问补齐必要信息；能从文件推断的不要反复问用户，但涉及密码、隐私授权、口径选择时明确询问。
+                - 交付前确认文件已写入并可直接打开；不要只给口头结论而没有可核对的账本。
+                - 不要为了「好看」而隐藏负结余、超支类别或异常交易；如实呈现，并给出具体、温和、可执行的改进建议。
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@local/dsh-finance-agent/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-subagent-control
+            name: '@deepseek-ai/dsh-tool-subagent-control'
+            config:
+              interrupt: false
+          - id: tool-subagent
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent
+              modelSelection: true
+              modelDiscovery: true
+          - id: tool-subagent-fork
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: fork
+              toolName: subagent_fork
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024

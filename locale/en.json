@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Income-expense analyst",
+    "description": "Turns WeChat, Alipay and bank statements into a reconciled ledger with deduplication, refund netting, semantic categories and an actionable report.",
+    "detail": "docs/DETAIL.md"
+  }
+}
