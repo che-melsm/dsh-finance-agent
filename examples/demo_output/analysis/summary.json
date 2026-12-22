@@ -1,10 +1,11 @@
 {
   "meta": {
-    "generated_at": "2026-12-22T15:14:04",
+    "generated_at": "2026-12-22T22:25:34",
+    "is_mock": true,
     "period": {
       "start": "2025-01-01",
       "end": "2025-12-28",
-      "bank_end": "2025-12-28"
+      "bank_end": ""
     },
     "profile": {
       "name": "用户",
@@ -699,8 +700,9 @@
       "note": "平台侧显示为银行卡支付，但银行流水未找到唯一匹配项。"
     },
     "balance_check": {
-      "ok": true,
-      "detail": "银行流水 0 行；余额连续性未通过 0 行。"
+      "status": "not_applicable",
+      "ok": null,
+      "detail": "未提供银行流水；银行对账（余额连续性校验）未执行。"
     },
     "external_net": 44447.0,
     "bank_external_net": 6000.0,
@@ -759,8 +761,8 @@
   "quality": [
     {
       "issue": "未包含银行流水",
-      "impact": "当前报告仅统计微信支付与支付宝账单。",
-      "handling": "如需完整统计，提供银行流水 PDF 或 --bank-json。"
+      "impact": "未提供银行流水；银行对账（余额连续性校验）未执行，当前报告仅统计微信支付与支付宝账单。",
+      "handling": "如需银行侧核对，提供银行流水 PDF 或 --bank-json。"
     },
     {
       "issue": "平台原始分类与统一分类不同",

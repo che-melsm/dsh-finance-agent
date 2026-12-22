@@ -26,7 +26,7 @@ python skills/income-expense-analyst/scripts/finance_analyzer.py \
   --out-dir <输出目录>
 ```
 
-有银行流水时增加 `--bank <银行流水.pdf> --password <密码>`，或 `--bank-json <bank.json>`；没有时加 `--skip-bank`。
+有银行流水时增加 `--bank <银行流水.pdf> --password <密码>`，或 `--bank-json <bank.json>`；没有时加 `--skip-bank`。仅在处理仓库中纯虚构的演示数据时加 `--demo`，它会把 `meta.is_mock=true` 写入 `summary.json` 并在报告中显示 MOCK 横幅；真实账单不要使用。
 
 输出（位于 `--out-dir`）：
 
@@ -43,13 +43,13 @@ python skills/income-expense-analyst/assets/render_report.py \
   --out-dir <报告输出目录>
 ```
 
-输出 `收支分析报告_<年份>.html` 与 `.md`。报告的数字均来自 `summary.json`。
+输出 `收支分析报告_<年份>.html` 与 `.md`。报告的数字均来自 `summary.json`。摘要带 `meta.is_mock=true` 时会自动显示 MOCK 示例横幅；也可为未标记的合成演示摘要显式传入 `--demo`，但不要用于真实账单。
 
 ## 4. 校验
 
 1. 各来源原始记录数、计入行数与非计入行数的差异能被退款、关闭交易、失败还款或内部流转解释。
 2. `外部收入 − 外部支出 = 净结余`；月度与分类汇总与外部分类金额一致（容差 0.01 元）。
-3. 银行流水检查借贷合计与余额连续性；不连续的行只记录，不修改原始数据。
+3. 提供银行流水时检查借贷合计与余额连续性；不连续的行只记录，不修改原始数据。未提供银行流水时 `reconciliation.balance_check.status` 为 `not_applicable`、`ok` 为 `null`，表示银行对账未执行，不能视为校验通过。
 4. 内部流转不重复计入收入与支出：零钱提现、信用/花呗还款、ATM 取现/存现、银行与平台的重复卡支付。
 5. 退款冲减原支出，不记为收入；交易关闭、还款失败不计入外部收支。
 6. 报告中的金额、类别与 `summary.json` 一致，可直接打开 `ledger.xlsx` 与 HTML 报告复核。

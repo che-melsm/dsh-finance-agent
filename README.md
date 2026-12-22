@@ -17,9 +17,11 @@
 ```text
 finance-agent/
 ├── package.json
+├── requirements.txt                 # Python 依赖：openpyxl、pypdf
 ├── cordis.patch.yml                 # DSH Agent preset: finance
 ├── locale/{en,zh}.json
 ├── docs/DETAIL.md
+├── tests/                           # 合成数据端到端回归测试
 ├── examples/
 │   ├── generate_mock_data.py        # 生成纯虚构账单
 │   ├── mock_data/                   # 模拟微信 xlsx + 支付宝 csv
@@ -33,8 +35,7 @@ finance-agent/
     ├── scripts/finance_analyzer.py
     └── assets/
         ├── render_report.py
-        ├── report_template.html
-        └── README.md
+        └── report_template.html
 ```
 
 ## 示例
@@ -54,13 +55,17 @@ python skills/income-expense-analyst/scripts/finance_analyzer.py \
   --wechat examples/mock_data/wechat_mock.xlsx \
   --alipay examples/mock_data/alipay_mock.csv \
   --skip-bank \
+  --demo \
   --out-dir examples/demo_output/analysis
 python skills/income-expense-analyst/assets/render_report.py \
   --summary examples/demo_output/analysis/summary.json \
-  --out-dir examples/demo_output/report
+  --out-dir examples/demo_output/report \
+  --demo
 ```
 
 示例分析结果保存在 `examples/demo_output/analysis/`，报告在 `examples/demo_output/report/收支分析报告_2025.html` 与同名 `.md`。
+
+`--demo` 仅用于纯虚构样例：分析器会写入 `meta.is_mock=true`，报告渲染器据此（或显式 `--demo`）在 HTML/Markdown 顶部显示 **MOCK 示例数据** 横幅。真实账单不要加 `--demo`。示例未提供银行流水，因此 `reconciliation.balance_check.status` 为 `not_applicable`、`ok` 为 `null`，报告明确显示银行对账未执行。
 
 - [查看示例 HTML 报告](examples/demo_output/report/收支分析报告_2025.html)
 - [查看示例 Markdown 报告](examples/demo_output/report/收支分析报告_2025.md)
@@ -78,7 +83,19 @@ plugin_manager action=install_bundle target=<本仓库的绝对路径>
 
 或在 DSH 的 Plugins 面板选择本目录安装。安装后在新建会话的 Agent 选择器中选择「收支分析整理」，按提示上传账单文件并说明统计需求。
 
-要求：DSH `^0.2.3-alpha.3 || ^0.3.0-rc.3`；Python 3.12（兼容 3.10+），`openpyxl`、`pypdf`。报告渲染器仅使用标准库。
+要求：DSH `^0.2.3-alpha.3 || ^0.3.0-rc.3`；Python 3.12（兼容 3.10+），`openpyxl`、`pypdf`。报告渲染器仅使用标准库。安装 Python 依赖：
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+## 测试
+
+在仓库根目录运行完整的合成数据端到端测试（生成虚构账单 → 分析 → 渲染 HTML/Markdown，并检查演示标识、对账状态、便携路径）：
+
+```bash
+python -m unittest discover -s tests -p "test_*.py" -v
+```
 
 ## 命令行
 
@@ -99,7 +116,7 @@ python skills/income-expense-analyst/scripts/finance_analyzer.py \
   --bank-json <bank.json>
 ```
 
-没有银行流水时使用 `--skip-bank`。`--password` 只用于本次 PDF 解密，不写入输出文件。
+没有银行流水时使用 `--skip-bank`。此时 `reconciliation.balance_check` 为 `status: "not_applicable"`、`ok: null`，详情说明未提供银行流水、银行对账未执行；报告不会把它显示为通过。`--password` 只用于本次 PDF 解密，不写入输出文件。
 
 ### 生成报告
 
@@ -115,7 +132,7 @@ python skills/income-expense-analyst/assets/render_report.py \
 
 - **通用分类规则**：公开版使用通用的商户/商品关键词与平台分类映射；移除了个人特例规则、真实姓名、卡号尾号、固定年份和固定账单金额。
 - **银行流水解析**：`parse_boc_pdf` 的 PDF 坐标布局适配中国银行流水版式；其他银行或版式可先用 `--bank-json` 提供等价的标准化记录，或在 `parse_boc_pdf` 中增加对应的版式适配。
-- **未纳入主流程的外部校验**：报告生成器的部分预算建议会读取可选的 `budget_suggestions`、`action_items` 等字段；没有提供时按示例数据自动生成。
+- **可选建议字段**：报告生成器会读取可选的 `budget_suggestions`、`action_items` 等字段；没有提供时，按当前摘要中的分类支出、储蓄率和实际数据自动机械测算（如按储蓄率分档调整预算系数），属于通用估算而非个性化建议。
 - **合成数据**：`examples/` 中唯一的数据为虚构模拟数据；没有真实账单、账户或商户信息。
 
 ## 口径摘要

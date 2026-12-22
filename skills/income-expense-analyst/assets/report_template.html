@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="description" content="个人年度收支分析报告：收入结构、支出结构、三源对账、关键洞察与预算建议。">
+<meta name="description" content="个人年度收支分析报告：收入结构、支出结构、对账与数据质量、关键洞察与预算建议。">
 <title>{{TITLE}}</title>
 <style>
 /* ==========================================================================
@@ -230,6 +230,8 @@ th.num{text-align:right}
 .recon-card.bad .recon-icon{background:var(--danger)}
 .recon-card.unknown{border-color:#efd9ae;background:linear-gradient(135deg,#fefaf1,#fdf6e6)}
 .recon-card.unknown .recon-icon{background:var(--warn)}
+.recon-card.neutral{border-color:#d8d5ce;background:linear-gradient(135deg,#fbfaf7,#f4f1ea)}
+.recon-card.neutral .recon-icon{background:var(--muted)}
 .recon-label{font-family:var(--font-serif);font-size:1.12rem;font-weight:700;line-height:1.45;color:#17232d;margin:1px 0 3px}
 .recon-detail{color:var(--ink-2);font-size:.88rem;line-height:1.72;margin:0;overflow-wrap:anywhere}
 .recon-meta{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:8px}
@@ -378,7 +380,7 @@ th.num{text-align:right}
     <a href="#sources"><b>02</b>数据来源与可信度</a>
     <a href="#income"><b>03</b>收入结构与月度趋势</a>
     <a href="#expense"><b>04</b>支出结构与 Top 商家</a>
-    <a href="#recon"><b>05</b>三源对账与去重</a>
+    <a href="#recon"><b>05</b>{{RECON_TITLE}}</a>
     <a href="#insights"><b>06</b>关键洞察与 {{NEXT_YEAR}} 预算建议</a>
     <a href="#appendix"><b>07</b>口径与局限</a>
   </div>
@@ -411,7 +413,7 @@ th.num{text-align:right}
       <span class="section-no">02</span>
       <div>
         <h2>数据来源与可信度</h2>
-        <p class="section-lead">三份原始账单的规模与覆盖范围、加密 PDF 的处理方式，以及从原始汇总到分析口径的调整过程。</p>
+        <p class="section-lead">{{SOURCES_LEAD}}</p>
       </div>
     </div>
     {{SOURCES_INTRO}}
@@ -489,13 +491,13 @@ th.num{text-align:right}
     {{CAMPUS_SECTION}}
   </section>
 
-  <!-- 05 三源对账与去重 -->
+  <!-- 05 对账与去重 -->
   <section class="section" id="recon" data-tone="net">
     <div class="section-head">
       <span class="section-no">05</span>
       <div>
-        <h2>三源对账与去重</h2>
-        <p class="section-lead">银行是资金清算层，不是第三份可加总的账：内部流转、退款冲减与银行↔平台重复项如何处理，以及是否闭环。</p>
+        <h2>{{RECON_TITLE}}</h2>
+        <p class="section-lead">{{RECON_LEAD}}</p>
       </div>
     </div>
     {{RECON_STATUS}}
