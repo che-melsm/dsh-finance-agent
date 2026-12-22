@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="个人年度收支分析报告：收入结构、支出结构、三源对账、关键洞察与预算建议。">
+<title>2025 年收支分析报告</title>
+<style>
+/* ==========================================================================
+   收支分析报告 · 自包含样式（无外网字体 / 无 CDN / 无 JavaScript）
+   设计：暖纸底色 + 墨色正文 + 青绿(收入) / 暖橙(支出) / 深蓝(净额) / 赭金(洞察)
+   适配：桌面 ~980px、手机 375px 单栏、A4 打印
+   ========================================================================== */
+:root{
+  --paper:#f4f1e9;
+  --card:#fffefb;
+  --ink:#1f2933;
+  --ink-2:#3d4a56;
+  --muted:#68727d;
+  --line:#e6e0d4;
+  --line-strong:#d3cbbb;
+  --income:#0f766e;
+  --income-soft:#e8f5f2;
+  --expense:#c2410c;
+  --expense-soft:#fdf0e7;
+  --net:#1d4e89;
+  --net-soft:#eaf1f9;
+  --gold:#9a6208;
+  --gold-soft:#fbf4e2;
+  --ok:#15803d;
+  --ok-soft:#ecf7ef;
+  --warn:#a45a07;
+  --warn-soft:#fdf6e6;
+  --danger:#b3261e;
+  --danger-soft:#fcefef;
+  --font-sans:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","WenQuanYi Micro Hei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",Georgia,"Times New Roman",serif;
+  --font-mono:"SFMono-Regular","JetBrains Mono","Cascadia Code",Consolas,"Liberation Mono",Menlo,monospace;
+  --radius:16px;
+  --shadow:0 1px 2px rgba(31,41,51,.04),0 10px 26px -20px rgba(31,41,51,.28);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-sans);font-size:16px;line-height:1.72;letter-spacing:.01em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+img,svg{max-width:100%}
+a{color:var(--net);text-decoration:none;border-bottom:1px solid rgba(29,78,137,.32)}
+a:hover{border-bottom-color:currentColor}
+code{font-family:var(--font-mono);font-size:.88em;background:#f5f2eb;border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--ink-2)}
+strong,b{font-weight:700}
+p{margin:0 0 .8em}
+p:last-child{margin-bottom:0}
+::selection{background:#cfe9e4;color:#0b3b37}
+
+/* ---------- 顶部提示（Mock / 数据告警） ---------- */
+.mock-banner{background:#7c2d12;color:#fff7ed;text-align:center;font-size:.88rem;font-weight:600;letter-spacing:.04em;padding:9px 16px;position:relative;z-index:30}
+.mock-banner span{display:inline-block;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:0 10px;margin-right:8px;font-size:.76rem;letter-spacing:.12em}
+.notices{display:grid;gap:8px;margin:18px 0 0}
+.notice{padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:.86rem;line-height:1.65;display:flex;gap:9px;align-items:flex-start}
+.notice::before{content:"!";flex:none;width:18px;height:18px;border-radius:50%;background:var(--warn);color:#fff;font-size:.72rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-top:2px}
+.notice-info{background:#f3f8fc;border-color:#cfe0ef}
+.notice-info::before{background:var(--net)}
+.notice-warn{background:var(--warn-soft);border-color:#eed9b0}
+.notice-danger{background:var(--danger-soft);border-color:#f0c9c9}
+.notice-danger::before{background:var(--danger)}
+
+/* ---------- 封面 ---------- */
+.cover{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:
+  radial-gradient(1100px 420px at 88% -18%,rgba(15,118,110,.16),transparent 62%),
+  radial-gradient(820px 360px at -4% 118%,rgba(154,98,8,.12),transparent 60%),
+  linear-gradient(180deg,#fcfbf7 0%,#f1f5f1 100%)}
+.cover::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--income) 0 34%,#b78516 34% 67%,var(--expense) 67% 100%);z-index:2}
+.cover::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(15,118,110,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(15,118,110,.055) 1px,transparent 1px);background-size:42px 42px;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.62),transparent 74%);mask-image:linear-gradient(180deg,rgba(0,0,0,.62),transparent 74%)}
+.cover-inner{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:58px 22px 42px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.78rem;font-weight:700;letter-spacing:.18em;color:var(--income);text-transform:uppercase}
+.eyebrow::before{content:"";width:26px;height:2px;border-radius:2px;background:var(--income)}
+.cover h1{font-family:var(--font-serif);font-weight:700;font-size:clamp(2.05rem,5.4vw,3.15rem);line-height:1.2;letter-spacing:.025em;margin:.36em 0 .16em;color:#17232d}
+.cover .subtitle{margin:0 0 26px;color:var(--ink-2);font-size:1.02rem;line-height:1.7;max-width:44em}
+.cover-meta{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.meta-item{display:inline-flex;align-items:baseline;gap:8px;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:rgba(255,254,251,.82);font-size:.83rem;color:var(--ink-2);line-height:1.55}
+.meta-k{color:var(--muted);font-size:.73rem;letter-spacing:.06em}
+.meta-v{font-weight:600;font-variant-numeric:tabular-nums}
+
+/* ---------- 目录 ---------- */
+.toc{position:sticky;top:0;z-index:20;background:rgba(244,241,233,.93);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);border-bottom:1px solid var(--line)}
+.toc-inner{max-width:980px;margin:0 auto;padding:9px 22px;display:flex;flex-wrap:wrap;gap:6px}
+.toc a{display:inline-flex;align-items:baseline;gap:6px;padding:5px 10px;border:1px solid transparent;border-radius:9px;font-size:.82rem;color:var(--ink-2);border-bottom:1px solid transparent;transition:background .15s ease,color .15s ease}
+.toc a:hover{background:#fffefb;border-color:var(--line);color:var(--ink)}
+.toc a b{font-family:var(--font-mono);font-size:.68rem;color:var(--income);letter-spacing:.04em}
+
+/* ---------- 主体与章节 ---------- */
+.report{max-width:980px;margin:0 auto;padding:6px 22px 44px}
+.section{margin-top:48px;scroll-margin-top:78px}
+.section-head{display:flex;align-items:flex-start;gap:13px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.section-no{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:29px;padding:0 8px;margin-top:5px;border-radius:8px;background:var(--ink);color:#fdfcf8;font-family:var(--font-mono);font-size:.8rem;font-weight:700;letter-spacing:.05em}
+.section[data-tone="net"] .section-no{background:var(--net)}
+.section[data-tone="income"] .section-no{background:var(--income)}
+.section[data-tone="expense"] .section-no{background:var(--expense)}
+.section[data-tone="gold"] .section-no{background:var(--gold)}
+.section[data-tone="muted"] .section-no{background:#5f6a75}
+.section-head h2{font-family:var(--font-serif);font-size:clamp(1.42rem,3.2vw,1.82rem);line-height:1.32;letter-spacing:.025em;margin:0;color:#17232d}
+.section-lead{margin:5px 0 0;color:var(--muted);font-size:.9rem;line-height:1.65}
+.section-note{margin:0 0 14px;color:var(--ink-2);font-size:.92rem;line-height:1.78}
+.section-note strong{color:var(--ink)}
+
+/* ---------- 卡片 ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-top:15px;box-shadow:var(--shadow)}
+.card-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:8px}
+.card h3{font-size:1.04rem;line-height:1.45;letter-spacing:.02em;margin:0;color:#1a2530}
+.card h4,.subhead{margin:18px 0 8px;font-size:.94rem;line-height:1.5;letter-spacing:.03em;color:#1a2530;font-weight:700}
+.subhead::before{content:"";display:inline-block;width:3px;height:12px;margin-right:7px;border-radius:2px;background:var(--gold);vertical-align:-1px}
+.card-sub{color:var(--muted);font-size:.8rem;line-height:1.6}
+.empty{margin-top:12px;padding:20px 16px;text-align:center;color:var(--muted);background:#fbfaf6;border:1px dashed var(--line-strong);border-radius:12px;font-size:.88rem}
+.note-line{margin-top:10px;color:var(--muted);font-size:.8rem;line-height:1.65}
+
+/* ---------- KPI 卡片 ---------- */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:13px}
+.kpi{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:17px 18px 15px 21px;box-shadow:var(--shadow);--tone:var(--ink)}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tone)}
+.kpi::after{content:"";position:absolute;right:-28px;top:-34px;width:110px;height:110px;border-radius:50%;background:var(--tone-soft,transparent);opacity:.75;pointer-events:none}
+.kpi>*{position:relative;z-index:1}
+.kpi-income{--tone:var(--income);--tone-soft:var(--income-soft)}
+.kpi-expense{--tone:var(--expense);--tone-soft:var(--expense-soft)}
+.kpi-net{--tone:var(--net);--tone-soft:var(--net-soft)}
+.kpi-savings{--tone:var(--gold);--tone-soft:var(--gold-soft)}
+.kpi-negative{--tone:var(--danger);--tone-soft:var(--danger-soft)}
+.kpi-label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--muted);font-size:.82rem;font-weight:600;letter-spacing:.02em}
+.kpi-label .kpi-tag{font-size:.68rem;font-weight:600;color:var(--muted);background:#f4f1ea;border:1px solid var(--line);border-radius:999px;padding:0 7px;line-height:1.7;letter-spacing:0}
+.kpi-value{margin:5px 0 4px;color:var(--tone);font-size:clamp(1.42rem,4.6vw,1.98rem);font-weight:750;line-height:1.22;letter-spacing:-.015em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi-sub{color:var(--muted);font-size:.78rem;line-height:1.6}
+
+/* ---------- 最大发现 ---------- */
+.finding{position:relative;margin-top:14px;padding:19px 22px 18px;border:1px solid #e8d9b8;border-radius:var(--radius);background:linear-gradient(135deg,#fdfaf0 0%,#fbf4e2 100%);box-shadow:var(--shadow)}
+.finding-label{display:inline-flex;align-items:center;gap:7px;color:var(--gold);font-size:.73rem;font-weight:800;letter-spacing:.16em}
+.finding-label::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.finding h3{font-family:var(--font-serif);font-size:1.22rem;line-height:1.45;letter-spacing:.015em;margin:6px 0 6px;color:#2b2415}
+.finding-detail{color:var(--ink-2);font-size:.93rem;line-height:1.76;margin:0}
+.finding .evidence{margin-top:9px}
+.evidence{display:block;color:var(--muted);font-family:var(--font-mono);font-size:.72rem;line-height:1.65;letter-spacing:.01em;word-break:break-word}
+
+/* ---------- 结论要点 ---------- */
+.summary-list{counter-reset:sum;list-style:none;display:grid;gap:9px;margin:14px 0 0;padding:0}
+.summary-list li{counter-increment:sum;position:relative;padding:11px 15px 11px 43px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink-2);font-size:.91rem;line-height:1.72;box-shadow:0 1px 2px rgba(31,41,51,.03)}
+.summary-list li::before{content:counter(sum);position:absolute;left:13px;top:12px;width:21px;height:21px;border-radius:50%;background:var(--ink);color:#fffefb;font-family:var(--font-mono);font-size:.7rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.summary-list li strong{color:var(--ink)}
+
+/* ---------- 数据来源 ---------- */
+.source-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(252px,1fr));gap:13px}
+.source-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:17px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.source-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.source-badge{display:inline-flex;align-items:center;justify-content:center;padding:1px 8px;border-radius:7px;font-size:.7rem;font-weight:800;letter-spacing:.06em;color:#fffefb;background:var(--income)}
+.source-badge[data-src="alipay"]{background:#1677ff}
+.source-badge[data-src="boc"]{background:var(--expense)}
+.source-badge[data-src="other"]{background:#5f6a75}
+.source-card h3{font-size:1rem;margin:0;line-height:1.4}
+.source-file{margin:6px 0 0;color:var(--muted);font-family:var(--font-mono);font-size:.7rem;line-height:1.55;word-break:break-all}
+.stat-list{margin:11px 0 0;display:grid;gap:0}
+.stat-list>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed #ece7dc;font-size:.85rem;line-height:1.55}
+.stat-list>div:last-child{border-bottom:none}
+.stat-list dt{color:var(--muted);margin:0;flex:none}
+.stat-list dd{margin:0;font-variant-numeric:tabular-nums;font-weight:650;text-align:right;color:var(--ink)}
+.stat-list dd.pos{color:var(--income)}
+.stat-list dd.neg{color:var(--expense)}
+.source-note{margin:11px 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem;line-height:1.68}
+.source-note strong{color:var(--ink-2)}
+
+/* ---------- 表格 ---------- */
+.table-wrap{margin-top:11px;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--card);scrollbar-width:thin}
+table{width:100%;border-collapse:collapse;font-size:.88rem;line-height:1.58}
+table.t-mid{min-width:540px}
+table.t-wide{min-width:700px}
+thead th{position:relative;background:#f6f3ec;color:var(--ink-2);font-size:.78rem;font-weight:700;letter-spacing:.045em;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-strong);white-space:nowrap;vertical-align:middle}
+tbody td{padding:9px 12px;border-bottom:1px solid #efeae0;vertical-align:top;overflow-wrap:anywhere}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even) td{background:#fcfbf8}
+tfoot td{padding:10px 12px;background:#f6f3ec;border-top:1px solid var(--line-strong);font-weight:700;font-size:.86rem;white-space:nowrap}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.num{text-align:right}
+.pos{color:var(--income)}
+.neg{color:var(--expense)}
+.muted{color:var(--muted)}
+.nowrap{white-space:nowrap}
+.cell-strong{font-weight:650;color:var(--ink)}
+.cell-sub{display:block;margin-top:2px;color:var(--muted);font-size:.76rem;line-height:1.55}
+.subcats{display:block;margin-top:3px;color:var(--muted);font-size:.76rem;line-height:1.62}
+.rank{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 5px;border-radius:6px;background:#f1eee7;color:var(--ink-2);font-family:var(--font-mono);font-size:.72rem;font-weight:700}
+.rank-top{background:var(--gold-soft);color:var(--gold);border:1px solid #ead9b4}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:.72rem;font-weight:700;line-height:1.72;white-space:nowrap;letter-spacing:.01em}
+.pill-ok{background:var(--ok-soft);color:var(--ok);border:1px solid #bfe3c8}
+.pill-warn{background:var(--warn-soft);color:var(--warn);border:1px solid #efd9ae}
+.pill-bad{background:var(--danger-soft);color:var(--danger);border:1px solid #f0c0c0}
+.pill-muted{background:#f1eee7;color:var(--muted);border:1px solid var(--line)}
+.pill-income{background:var(--income-soft);color:var(--income);border:1px solid #c2e3dd}
+
+/* ---------- 图表 ---------- */
+.chart-card .card-head{margin-bottom:2px}
+.chart-card .card-sub{margin:0 0 2px}
+.legend{display:inline-flex;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:.77rem;line-height:1.6}
+.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
+.chart-scroll{margin-top:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 4px;scrollbar-width:thin}
+.chart-scroll svg{display:block;width:100%;height:auto;margin:0 auto}
+.chart-scroll svg.chart-wide{min-width:660px}
+.chart-scroll svg.chart-cat{min-width:600px}
+.chart-scroll svg text{font-family:var(--font-sans)}
+.scroll-hint{display:none;margin:3px 0 0;color:var(--muted);font-size:.74rem;text-align:center;letter-spacing:.04em}
+
+/* ---------- 提示框 ---------- */
+.callout{margin-top:13px;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:#fbfaf6;color:var(--ink-2);font-size:.87rem;line-height:1.76}
+.callout strong{color:var(--ink)}
+.callout-info{border-color:#cddff0;background:#f3f8fc}
+.callout-warn{border-color:#eed9b0;background:var(--warn-soft)}
+.callout-danger{border-color:#f0c9c9;background:var(--danger-soft)}
+.callout-ok{border-color:#c5e4cd;background:var(--ok-soft)}
+.callout-title{display:flex;align-items:center;gap:7px;margin:0 0 3px;color:var(--ink);font-weight:700;font-size:.87rem}
+.callout-title::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--net)}
+.callout-warn .callout-title::before{background:var(--warn)}
+.callout-danger .callout-title::before{background:var(--danger)}
+.callout-ok .callout-title::before{background:var(--ok)}
+.callout p{margin:0 0 .45em}
+.callout p:last-child{margin-bottom:0}
+
+/* ---------- 对账状态卡 ---------- */
+.recon-card{display:flex;align-items:flex-start;gap:14px;padding:17px 20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow)}
+.recon-icon{flex:none;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:1.08rem;font-weight:800;line-height:1;background:#5f6a75;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+.recon-body{flex:1;min-width:0}
+.recon-card.ok{border-color:#bfe3c8;background:linear-gradient(135deg,#f5fbf7,#eef8f1)}
+.recon-card.ok .recon-icon{background:var(--ok)}
+.recon-card.bad{border-color:#f0c0c0;background:linear-gradient(135deg,#fef7f7,#fdf0f0)}
+.recon-card.bad .recon-icon{background:var(--danger)}
+.recon-card.unknown{border-color:#efd9ae;background:linear-gradient(135deg,#fefaf1,#fdf6e6)}
+.recon-card.unknown .recon-icon{background:var(--warn)}
+.recon-label{font-family:var(--font-serif);font-size:1.12rem;font-weight:700;line-height:1.45;color:#17232d;margin:1px 0 3px}
+.recon-detail{color:var(--ink-2);font-size:.88rem;line-height:1.72;margin:0;overflow-wrap:anywhere}
+.recon-meta{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:8px}
+.recon-chip{display:inline-flex;align-items:baseline;gap:6px;padding:2px 9px;border-radius:8px;background:rgba(255,255,255,.7);border:1px solid var(--line);font-size:.76rem;color:var(--ink-2)}
+.recon-chip b{font-variant-numeric:tabular-nums;color:var(--ink)}
+
+/* ---------- 洞察卡片 ---------- */
+.insight-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));gap:13px;margin-top:2px}
+.insight{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:17px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.insight-no{display:inline-flex;align-items:center;gap:6px;color:var(--gold);font-family:var(--font-mono);font-size:.73rem;font-weight:700;letter-spacing:.12em}
+.insight-no::before{content:"";width:16px;height:2px;border-radius:2px;background:var(--gold)}
+.insight h3{font-family:var(--font-serif);font-size:1.06rem;line-height:1.5;letter-spacing:.015em;margin:7px 0 7px;color:#1a2530}
+.insight p{margin:0;color:var(--ink-2);font-size:.89rem;line-height:1.76}
+.insight .evidence{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);color:var(--muted)}
+.insight .evidence-label{display:block;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);color:var(--muted);font-size:.72rem;line-height:1.6}
+.insight .evidence-label + .evidence{margin-top:2px;padding-top:0;border-top:none}
+
+/* ---------- 行动清单 / 口径列表 ---------- */
+.action-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.action-list li{position:relative;padding:9px 13px 9px 32px;border:1px solid var(--line);border-radius:10px;background:#fcfbf8;color:var(--ink-2);font-size:.88rem;line-height:1.72}
+.action-list li::before{content:"→";position:absolute;left:12px;top:9px;color:var(--income);font-weight:800;font-size:.86rem}
+.action-list li strong{color:var(--ink)}
+.scope-list{margin:4px 0 0;padding-left:1.35em;color:var(--ink-2);font-size:.88rem;line-height:1.78}
+.scope-list li{margin-bottom:5px;padding-left:2px}
+.scope-list li::marker{color:var(--income);font-family:var(--font-mono);font-size:.82em;font-weight:700}
+.scope-list strong{color:var(--ink)}
+.limit-list{margin:4px 0 0;padding-left:1.35em;color:var(--ink-2);font-size:.88rem;line-height:1.78}
+.limit-list li{margin-bottom:5px}
+.limit-list li::marker{color:var(--gold)}
+.repro{display:block;margin:8px 0 0;padding:11px 13px;border-radius:10px;background:#f6f3ec;border:1px solid var(--line);color:var(--ink-2);font-family:var(--font-mono);font-size:.76rem;line-height:1.7;white-space:pre-wrap;word-break:break-all}
+.formula{margin:10px 0 0;padding:11px 14px;border-radius:11px;background:#fcfbf8;border:1px dashed var(--line-strong);color:var(--ink-2);font-size:.85rem;line-height:1.8}
+.formula b{color:var(--ink);font-variant-numeric:tabular-nums}
+.formula .formula-row{display:block}
+.formula .formula-row + .formula-row{margin-top:3px}
+
+/* ---------- 页脚 ---------- */
+.footer{max-width:980px;margin:0 auto;padding:22px 22px 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.78rem;line-height:1.7}
+.footer p{margin:0 0 .4em}
+.footer .footer-brand{color:var(--ink-2);font-weight:650;letter-spacing:.02em}
+.footer-sub{font-size:.73rem}
+.footer a{border-bottom:none}
+
+/* ---------- 手机适配 ---------- */
+@media (max-width:760px){
+  .scroll-hint{display:block}
+  .toc{position:static;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:none}
+  .toc-inner{padding:12px 14px 0;gap:5px}
+  .toc a{font-size:.79rem;padding:4px 8px;background:#fbfaf7;border-color:var(--line)}
+  .section{scroll-margin-top:14px}
+}
+@media (max-width:640px){
+  body{font-size:15.5px}
+  .cover-inner{padding:38px 18px 30px}
+  .report{padding:2px 14px 34px}
+  .section{margin-top:38px}
+  .section-head{gap:10px}
+  .card{padding:15px 14px;border-radius:14px}
+  .finding{padding:16px 15px}
+  .kpi{padding:15px 15px 13px 19px}
+  .kpi-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+  .source-grid{grid-template-columns:1fr}
+  .insight-grid{grid-template-columns:1fr}
+  .recon-card{padding:15px 14px;gap:11px}
+  .recon-icon{width:32px;height:32px;font-size:.95rem}
+  table{font-size:.83rem}
+  thead th,tbody td{padding:8px 10px}
+  tfoot td{padding:9px 10px}
+  .footer{padding:18px 14px 34px}
+}
+@media (max-width:420px){
+  .kpi-grid{grid-template-columns:1fr}
+  .kpi-value{font-size:1.62rem}
+  .cover h1{font-size:1.92rem}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important;animation:none !important}
+}
+
+/* ---------- 打印（A4） ---------- */
+@media print{
+  @page{size:A4;margin:13mm 12mm 15mm}
+  html,body{background:#fff !important}
+  body{font-size:10.5pt;line-height:1.62;letter-spacing:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:visible}
+  .no-print,.toc,.scroll-hint,.back-top{display:none !important}
+  .cover{background:#fff !important;border-bottom:1.6pt solid var(--ink)}
+  .cover::after{display:none}
+  .cover-inner{max-width:none;padding:0 0 12pt}
+  .cover h1{font-size:23pt;margin:.3em 0 .12em}
+  .cover .subtitle{margin-bottom:12pt;font-size:10.5pt}
+  .cover-meta{gap:5pt}
+  .meta-item{background:#fff;border-color:#cfc8b8;font-size:8.5pt;padding:2pt 7pt}
+  .report{max-width:none;padding:0}
+  .section{margin-top:17pt;scroll-margin-top:0}
+  .section-head{padding-bottom:6pt;margin-bottom:9pt;break-after:avoid;page-break-after:avoid}
+  .section-head h2{font-size:15.5pt}
+  .section-lead{font-size:9pt}
+  .section-no{height:20pt;min-width:29pt;font-size:8pt;margin-top:2pt}
+  .card,.kpi,.finding,.insight,.callout,.recon-card,.source-card,.summary-list li{box-shadow:none;break-inside:avoid;page-break-inside:avoid}
+  .card{padding:10pt 11pt;border-color:#d9d3c6;margin-top:9pt}
+  .kpi-grid{gap:7pt}
+  .kpi{padding:9pt 9pt 8pt 13pt}
+  .kpi-value{font-size:17pt}
+  .kpi-label{font-size:8.5pt}
+  .kpi-sub{font-size:7.8pt}
+  .finding{padding:10pt 12pt;background:#fdf9ee !important;border-color:#e4d4ae}
+  .finding h3{font-size:12.5pt}
+  .summary-list li{padding:7pt 9pt 7pt 28pt;font-size:9pt;break-inside:avoid}
+  .summary-list li::before{left:8pt;top:7pt;width:15pt;height:15pt;font-size:7.5pt}
+  .chart-scroll{overflow:visible;padding:0}
+  .chart-scroll svg{min-width:0 !important;width:100% !important;max-width:100% !important}
+  .table-wrap{overflow:visible;border-radius:6pt;break-inside:auto;page-break-inside:auto}
+  table{font-size:8.4pt}
+  table.t-mid,table.t-wide{min-width:0}
+  thead{display:table-header-group}
+  tfoot{display:table-row-group}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead th,tbody td,tfoot td{padding:4.5pt 6pt}
+  .source-grid{grid-template-columns:repeat(3,1fr);gap:7pt}
+  .source-card{padding:9pt}
+  .insight-grid{grid-template-columns:repeat(2,1fr);gap:8pt}
+  .insight{padding:9pt 10pt}
+  .recon-card{padding:10pt 11pt}
+  .evidence{font-size:7.2pt}
+  a{color:inherit;border-bottom:none;text-decoration:none}
+  #appendix{break-before:page;page-break-before:always}
+  .footer{padding:12pt 0 0;font-size:8pt;max-width:none}
+  .mock-banner{background:#7c2d12 !important;color:#fff !important}
+}
+</style>
+</head>
+<body id="top">
+
+<header class="cover">
+  <div class="cover-inner">
+    <div class="eyebrow">个人财务复盘 · 双源账单合并</div>
+    <h1>2025 年收支分析报告</h1>
+    <p class="subtitle">从原始账单到可执行预算：收入结构、支出结构、三源对账与关键洞察。</p>
+    <ul class="cover-meta"><li class="meta-item"><span class="meta-k">统计区间</span><span class="meta-v">2025-01-01 至 2025-12-28</span></li><li class="meta-item"><span class="meta-k">账户</span><span class="meta-v">用**</span></li><li class="meta-item"><span class="meta-k">生成时间</span><span class="meta-v">2026-12-22 15:14</span></li><li class="meta-item"><span class="meta-k">数据来源</span><span class="meta-v">微信支付、支付宝（2 个来源）</span></li></ul>
+  </div>
+</header>
+
+<nav class="toc no-print" aria-label="报告目录">
+  <div class="toc-inner">
+    <a href="#summary"><b>01</b>一页结论</a>
+    <a href="#sources"><b>02</b>数据来源与可信度</a>
+    <a href="#income"><b>03</b>收入结构与月度趋势</a>
+    <a href="#expense"><b>04</b>支出结构与 Top 商家</a>
+    <a href="#recon"><b>05</b>三源对账与去重</a>
+    <a href="#insights"><b>06</b>关键洞察与 2026 预算建议</a>
+    <a href="#appendix"><b>07</b>口径与局限</a>
+  </div>
+</nav>
+
+<main class="report" id="main">
+  
+
+  <!-- 01 一页结论 -->
+  <section class="section" id="summary" data-tone="ink">
+    <div class="section-head">
+      <span class="section-no">01</span>
+      <div>
+        <h2>一页结论</h2>
+        <p class="section-lead">先看结果：这一年真正流进、流出多少钱，结余与储蓄率处在什么水平，最值得关注的是什么。</p>
+      </div>
+    </div>
+    <div class="kpi-grid"><article class="kpi kpi-income"><div class="kpi-label">外部收入<span class="kpi-tag">已剔除退款与内部流转</span></div><div class="kpi-value">¥78,786.00</div><div class="kpi-sub">月均 ¥6,565.50 · 家庭支持占 30.5% · 可支配收入 ¥78,166.00</div></article><article class="kpi kpi-expense"><div class="kpi-label">外部支出<span class="kpi-tag">已冲减退款</span></div><div class="kpi-value">¥34,339.00</div><div class="kpi-sub">月均 ¥2,861.58 · 退款冲减 ¥218.00</div></article><article class="kpi kpi-net"><div class="kpi-label">净结余<span class="kpi-tag">外部收入 − 外部支出</span></div><div class="kpi-value">¥44,447.00</div><div class="kpi-sub">收入 − 支出；结余约相当于 15.53 个月支出</div></article><article class="kpi kpi-savings"><div class="kpi-label">储蓄率<span class="kpi-tag">净结余 ÷ 外部收入</span></div><div class="kpi-value">56.4%</div><div class="kpi-sub">每 100 元收入结余约 56.41 元</div></article></div>
+    <div class="finding"><div class="finding-label">最大发现</div><h3>最大支出类别：住房/水电/洗衣</h3><p class="finding-detail">住房/水电/洗衣 支出 21,600.00 元，占外部支出 62.9%。</p><span class="evidence">数据依据：headline.biggest_finding</span></div>
+    <ul class="summary-list"><li>全年外部收入 <strong>¥78,786.00</strong>、外部支出 <strong>¥34,339.00</strong>，净结余 <strong>¥44,447.00</strong>，储蓄率 <strong>56.4%</strong>。</li><li>支出主要集中在「<strong>住房/水电/洗衣</strong>」（<strong>¥21,600.00</strong>，占 <strong>62.9%</strong>）与「<strong>数码电器</strong>」（<strong>¥4,999.00</strong>，占 <strong>14.6%</strong>）；前两类合计 <strong>¥26,599.00</strong>（<strong>77.5%</strong>）。最大单一商家为「<strong>示例公寓</strong>」，累计 <strong>¥21,600.00</strong>（占外部支出 <strong>62.9%</strong>）。</li><li>收入端家庭支持占 <strong>30.6%</strong>；科研劳务 <strong>¥54,000.00</strong> 与报销回款 <strong>¥620.00</strong> 合计 <strong>¥54,620.00</strong>（占收入 <strong>69.3%</strong>），属劳务/垫付返还性质，不宜全部当作可支配收入。退款 <strong>¥218.00</strong> 已冲减支出、内部流转 <strong>¥6,000.00</strong> 不计入收支；三源闭环校验通过。</li></ul>
+    <div class="card">
+      <div class="card-head"><h3>关键指标一览</h3><span class="card-sub">金额单位：元 · 数据来自 summary.json 的 headline 与来源字段</span></div>
+      <div class="table-wrap"><table class="t-mid">
+<thead><tr>
+<th>指标</th>
+<th class="num">数值</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>外部收入</td><td class="num">¥78,786.00</td><td>最终纳入报告的现金流入（不含退款与内部流转）</td></tr>
+<tr><td>外部支出</td><td class="num">¥34,339.00</td><td>最终纳入报告的现金流出（已冲减退款）</td></tr>
+<tr><td>净结余</td><td class="num">¥44,447.00</td><td>外部收入 − 外部支出</td></tr>
+<tr><td>储蓄率</td><td class="num">56.4%</td><td>净结余 ÷ 外部收入</td></tr>
+<tr><td>家庭支持</td><td class="num">¥24,066.00</td><td>占收入 30.5%</td></tr>
+<tr><td>科研劳务 / 补助</td><td class="num">¥54,000.00</td><td>占收入 68.5%；劳务/补助性质</td></tr>
+<tr><td>报销回款</td><td class="num">¥620.00</td><td>占收入 0.8%；垫付返还性质</td></tr>
+<tr><td>可支配收入</td><td class="num">¥78,166.00</td><td>可支配口径 = 外部收入 − 报销回款；这是报告中的参考口径。</td></tr>
+<tr><td>可支配结余</td><td class="num">¥43,827.00</td><td>可支配收入 − 外部支出</td></tr>
+<tr><td>退款冲减</td><td class="num">¥218.00</td><td>已冲减外部支出，不计收入</td></tr>
+<tr><td>内部流转合计</td><td class="num">¥6,000.00</td><td>提现、花呗还款、银行重复卡支付等，不计收支</td></tr>
+<tr><td>提现手续费</td><td class="num">¥0.00</td><td>微信零钱提现手续费（金融服务支出）</td></tr>
+<tr><td>银行账面净变动</td><td class="num">¥0.00</td><td>银行贷方 − 借方；不等同于净结余</td></tr>
+<tr><td>清洗后记录数</td><td class="num">150 笔</td><td>纳入总账的外部交易行数（不含纯内部流转）</td></tr>
+<tr><td>银行重复剔除行数</td><td class="num">0 行</td><td>与平台卡支付匹配后从银行侧剔除</td></tr>
+</tbody>
+</table></div>
+    </div>
+  </section>
+
+  <!-- 02 数据来源与可信度 -->
+  <section class="section" id="sources" data-tone="net">
+    <div class="section-head">
+      <span class="section-no">02</span>
+      <div>
+        <h2>数据来源与可信度</h2>
+        <p class="section-lead">三份原始账单的规模与覆盖范围、加密 PDF 的处理方式，以及从原始汇总到分析口径的调整过程。</p>
+      </div>
+    </div>
+    <p class="section-note">本次分析合并 <strong>2 个来源</strong>（微信支付、支付宝），共解析原始记录 <strong>163 笔</strong>；清洗后纳入总账的外部交易 <strong>150 笔</strong>（不含纯内部流转）。</p>
+    <div class="source-grid"><article class="source-card"><div class="source-head"><span class="source-badge" data-src="wechat">微信</span><h3>微信支付</h3></div><p class="source-file" title="wechat_mock.xlsx">wechat_mock.xlsx</p><dl class="stat-list"><div><dt>记录数</dt><dd>93 笔</dd></div><div><dt>原始收入</dt><dd>¥24,295.00</dd></div><div><dt>原始支出</dt><dd>¥9,089.00</dd></div><div><dt>中性 / 内部流转</dt><dd>¥0.00</dd></div><div><dt>退款（冲减）</dt><dd>¥129.00</dd></div><div><dt>净支出（剔除退款）</dt><dd>¥8,960.00</dd></div><div><dt>计入报告收入</dt><dd>¥24,166.00</dd></div><div><dt>计入报告支出</dt><dd>¥8,960.00</dd></div></dl><p class="source-note">退款冲减支出、不计收入；零钱提现属内部流转；原始收入中的退款行已剔除。</p></article><article class="source-card"><div class="source-head"><span class="source-badge" data-src="alipay">支付宝</span><h3>支付宝</h3></div><p class="source-file" title="alipay_mock.csv">alipay_mock.csv</p><dl class="stat-list"><div><dt>记录数</dt><dd>70 笔</dd></div><div><dt>原始支出合计</dt><dd>¥25,468.00</dd></div><div><dt>退款（冲减）</dt><dd>¥89.00</dd></div><div><dt>净支出（剔除退款）</dt><dd>¥25,379.00</dd></div><div><dt>不计收支合计</dt><dd>¥6,349.00</dd></div><div><dt>其中：还款失败（不计）</dt><dd>¥260.00</dd></div><div><dt>计入报告收入</dt><dd>¥54,620.00</dd></div><div><dt>计入报告支出</dt><dd>¥25,379.00</dd></div></dl><p class="source-note">退款冲减支出；交易关闭不计；还款失败完全剔除；成功花呗还款属内部流转。</p></article></div>
+    <div class="card">
+      <div class="card-head"><h3>原始汇总与清洗口径对照</h3><span class="card-sub">原始数字、调整项与最终纳入报告的金额</span></div>
+      <div class="table-wrap"><table class="t-wide">
+<thead><tr>
+<th>来源</th>
+<th>原始汇总（元）</th>
+<th>清洗调整</th>
+<th>纳入报告的金额（元）</th>
+</tr></thead><tbody>
+<tr><td><span class="cell-strong">微信支付</span><span class="cell-sub">wechat_mock.xlsx</span></td><td>93 笔 · 收入 24,295.00 · 支出 9,089.00 · 中性 0.00</td><td>退款 129.00 冲减支出；净支出 8,960.00；提现等中性 0.00 属内部流转<span class="cell-sub">退款冲减支出、不计收入；零钱提现属内部流转；原始收入中的退款行已剔除。</span></td><td>收入 24,166.00 · 支出 8,960.00</td></tr>
+<tr><td><span class="cell-strong">支付宝</span><span class="cell-sub">alipay_mock.csv</span></td><td>70 笔 · 支出（明细） 25,468.00 · 不计收支 6,349.00</td><td>退款 89.00 冲减 → 净支出 25,379.00；还款失败 260.00 不计<span class="cell-sub">退款冲减支出；交易关闭不计；还款失败完全剔除；成功花呗还款属内部流转。</span></td><td>收入 54,620.00 · 支出 25,379.00</td></tr>
+</tbody>
+<tfoot><tr>
+<td><strong>合计</strong></td>
+<td>—</td>
+<td><strong>外部收入 − 外部支出 = 净结余</strong></td>
+<td>收入 <strong>¥78,786.00</strong> · 支出 <strong>¥34,339.00</strong>（净结余 <strong>¥44,447.00</strong>）</td>
+</tr></tfoot>
+</table></div>
+      <div class="formula"><span class="formula-row"><strong>外部收入</strong> = 微信支付 <b>¥24,166.00</b> + 支付宝 <b>¥54,620.00</b> = <b>¥78,786.00</b>（headline：<b>¥78,786.00</b>；<span class="pill pill-ok">一致</span>）</span><span class="formula-row"><strong>外部支出</strong> = 微信支付 <b>¥8,960.00</b> + 支付宝 <b>¥25,379.00</b> = <b>¥34,339.00</b>（headline：<b>¥34,339.00</b>；<span class="pill pill-ok">一致</span>）</span></div>
+    </div>
+    <div class="callout callout-info"><p class="callout-title">加密 PDF 与隐私处理</p><p>本次分析未纳入银行流水（或用户选择跳过）；报告仅覆盖平台侧数据，银行侧对账结论以摘要披露为准。原始账单文件保留在工作目录，未做修改或删除。</p></div>
+    <div class="card">
+      <div class="card-head"><h3>数据质量与已知问题</h3><span class="card-sub">来自 quality 字段，未隐藏异常</span></div>
+      <div class="table-wrap"><table class="t-wide">
+<thead><tr>
+<th>问题</th>
+<th>影响</th>
+<th>处理方式</th>
+</tr></thead><tbody>
+<tr><td>未包含银行流水</td><td>当前报告仅统计微信支付与支付宝账单。</td><td>如需完整统计，提供银行流水 PDF 或 --bank-json。</td></tr>
+<tr><td>平台原始分类与统一分类不同</td><td>部分类别由关键词与商品说明推断。</td><td>transactions.csv 同时保留 raw_category 与最终分类，可在人工复核后调整。</td></tr>
+<tr><td>内部流转与退款</td><td>平台汇总口径可能与净收支不同。</td><td>退款冲减原支出；提现、还款、取现、存现列为内部流转，不计入外部收入/支出。</td></tr>
+</tbody>
+</table></div>
+    </div>
+  </section>
+
+  <!-- 03 收入结构与月度趋势 -->
+  <section class="section" id="income" data-tone="income">
+    <div class="section-head">
+      <span class="section-no">03</span>
+      <div>
+        <h2>收入结构与月度趋势</h2>
+        <p class="section-lead">收入从哪里来、各月节奏如何，以及哪些流入并非稳定可支配收入。</p>
+      </div>
+    </div>
+    <p class="section-note">统计区间内，外部收入合计 <strong>¥78,786.00</strong>，月均 ¥6,565.50；其中家庭支持 <strong>¥24,066.00</strong>（占收入 <strong>30.5%</strong>），科研劳务/补助 <strong>¥54,000.00</strong>，报销回款 <strong>¥620.00</strong>。退款 <strong>¥218.00</strong> 已冲减支出、内部流转 <strong>¥6,000.00</strong> 不计入收入。剔除报销回款后的可支配收入为 <strong>¥78,166.00</strong>。收入分类与月度节奏见下方图表与表格。</p>
+    <div class="card chart-card">
+      <div class="card-head">
+        <h3>月度收入与支出</h3>
+        <div class="legend"><span><i style="background:#0f766e"></i>收入</span><span><i style="background:#c2410c"></i>支出</span></div>
+      </div>
+      <p class="card-sub">单位：元 · 悬停或长按柱体可查看具体数值，完整数据见下表。</p>
+      <div class="chart-scroll"><svg class="chart-wide" viewBox="0 0 840 336" role="img" aria-label="月度收入与支出柱状图" preserveAspectRatio="xMidYMid meet"><title>月度收入与支出</title><text x="66.0" y="20.0" font-size="11" fill="#8a919b">单位：元</text><line x1="66.0" y1="292.0" x2="820.0" y2="292.0" stroke="#cfc8b8" stroke-width="1.2"/><text x="57.0" y="296.0" text-anchor="end" font-size="11" fill="#5b6570">0</text><line x1="66.0" y1="240.8" x2="820.0" y2="240.8" stroke="#e9e4d8" stroke-width="1"/><text x="57.0" y="244.8" text-anchor="end" font-size="11" fill="#5b6570">2,000</text><line x1="66.0" y1="189.6" x2="820.0" y2="189.6" stroke="#e9e4d8" stroke-width="1"/><text x="57.0" y="193.6" text-anchor="end" font-size="11" fill="#5b6570">4,000</text><line x1="66.0" y1="138.4" x2="820.0" y2="138.4" stroke="#e9e4d8" stroke-width="1"/><text x="57.0" y="142.4" text-anchor="end" font-size="11" fill="#5b6570">6,000</text><line x1="66.0" y1="87.2" x2="820.0" y2="87.2" stroke="#e9e4d8" stroke-width="1"/><text x="57.0" y="91.2" text-anchor="end" font-size="11" fill="#5b6570">8,000</text><line x1="66.0" y1="36.0" x2="820.0" y2="36.0" stroke="#e9e4d8" stroke-width="1"/><text x="57.0" y="40.0" text-anchor="end" font-size="11" fill="#5b6570">10,000</text><path d="M76.82,292.00 L76.82,128.60 Q76.82,125.60 79.82,125.60 L91.42,125.60 Q94.42,125.60 94.42,128.60 L94.42,292.00 Z" fill="#0f766e"><title>2025-01 收入 ¥6,500.00</title></path><path d="M100.42,292.00 L100.42,235.80 Q100.42,232.80 103.42,232.80 L115.01,232.80 Q118.01,232.80 118.01,235.80 L118.01,292.00 Z" fill="#c2410c"><title>2025-01 支出 ¥2,312.50</title></path><text x="97.4" y="311.0" text-anchor="middle" font-size="11.5" fill="#5b6570">1月</text><path d="M139.66,292.00 L139.66,128.60 Q139.66,125.60 142.66,125.60 L154.25,125.60 Q157.25,125.60 157.25,128.60 L157.25,292.00 Z" fill="#0f766e"><title>2025-02 收入 ¥6,500.00</title></path><path d="M163.25,292.00 L163.25,236.67 Q163.25,233.67 166.25,233.67 L177.84,233.67 Q180.84,233.67 180.84,236.67 L180.84,292.00 Z" fill="#c2410c"><title>2025-02 支出 ¥2,278.50</title></path><text x="160.2" y="311.0" text-anchor="middle" font-size="11.5" fill="#5b6570">2月</text><path d="M202.49,292.00 L202.49,128.60 Q202.49,125.60 205.49,125.60 L217.08,125.60 Q220.08,125.60 220.08,128.60 L220.08,292.00 Z" fill="#0f766e"><title>2025-03 收入 ¥6,500.00</title></path><path d="M226.08,292.00 L226.08,239.08 Q226.08,236.08 229.08,236.08 L240.68,236.08 Q243.68,236.08 243.68,239.08 L243.68,292.00 Z" fill="#c2410c"><title>2025-03 支出 ¥2,184.50</title></path><text x="223.1" y="311.0" text-anchor="middle" font-size="11.5" fill="#5b6570">3月</text><path d="M265.32,292.00 L265.32,128.60 Q265.32,125.60 268.32,125.60 L279.92,125.60 Q282.92,125.60 282.92,128.60 L282.92,292.00 Z" fill="#0f766e"><title>2025-04 收入 ¥6,500.00</title></path><path d="M288.92,292.00 L288.92,216.86 Q288.92,213.86 291.92,213.86 L303.51,213.86 Q306.51,213.86 306.51,216.86 L306.51,292.00 Z" fill="#c2410c"><title>2025-04 支出 ¥3,052.50</title></path><text x="285.9" y="311.0" text-anchor="middle" font-size="11.5" fill="#5b6570">4月</text><path d="M328.16,292.00 L328.16,128.60 Q328.16,125.60 331.16,125.60 L342.75,125.60 Q345.75,125.60 345.75,128.60 L345.75,292.00 Z" fill="#0f766e"><title>2025-05 收入 ¥6,500.00</title></path><path d="M351.75,292.00 L351.75,238.67 Q351.75,235.67 354.75,235.67 L366.34,235.67 Q369.34,235.67 369.34,238.67 L369.34,292.00 Z" fill="#c2410c"><title>2025-05 支出 ¥2,200.50</title></path><text x="348.8" y="311.0" text-anchor="middle" font-size="11.5" fill="#5b6570">5月</text><path d="M390.99,292.00 L390.99,128.60 Q390.99,125.60 393.99,125.60 L405.58,125.60 Q408.58,125.60 408.58,128.60 L408.58,292.00 Z" fill="#0f766e"><title>2025-06 收入 ¥6,500.00</title></path><path d="M414.58,292.00 L414.58,111.10 Q414.58,108.10 417.58,108.10 L429.18,108.10 Q432.18,108.10 432.18,111.10 L432.18,292.00 Z" fill="#c2410c"><title>2025-06 支出 ¥7,183.50</title></path><text x="411.6" y="311.0" text-anchor="middle" font-size="11.5" fill="#5b6570">6月</text><path d="M453.82,292.00 L453.82,128.60 Q453.82,125.60 456.82,125.60 L468.42,125.60 Q471.42,125.60 471.42,128.60 L471.42,292.00 Z" fill="#0f766e"><title>2025-07 收入 ¥6,500.00</title></path><path d="M477.42,292.00 L477.42,232.22 Q477.42,229.22 480.42,229.22 L492.01,229.22 Q495.01,229.22 495.01,232.22 L495.01,292.00 Z" fill="#c2410c"><title>2025-07 支出 ¥2,452.50</title></path><text x="474.4" y="311.0" text-anchor="middle" font-size="11.5" fill="#5b6570">7月</text><path d="M516.66,292.00 L516.66,126.04 Q516.66,123.04 519.66,123.04 L531.25,123.04 Q534.25,123.04 534.25,126.04 L534.25,292.00 Z" fill="#0f766e"><title>2025-08 收入 ¥6,600.00</title></path><path d="M540.25,292.00 L540.25,238.67 Q540.25,235.67 543.25,235.67 L554.84,235.67 Q557.84,235.67 557.84,238.67 L557.84,292.00 Z" fill="#c2410c"><title>2025-08 支出 ¥2,200.50</title></path><text x="537.2" y="311.0" text-anchor="middle" font-size="11.5" fill="#5b6570">8月</text><path d="M579.49,292.00 L579.49,126.91 Q579.49,123.91 582.49,123.91 L594.08,123.91 Q597.08,123.91 597.08,126.91 L597.08,292.00 Z" fill="#0f766e"><title>2025-09 收入 ¥6,566.00</title></path><path d="M603.08,292.00 L603.08,237.08 Q603.08,234.08 606.08,234.08 L617.68,234.08 Q620.68,234.08 620.68,237.08 L620.68,292.00 Z" fill="#c2410c"><title>2025-09 支出 ¥2,262.50</title></path><text x="600.1" y="311.0" text-anchor="middle" font-size="11.5" fill="#5b6570">9月</text><path d="M642.32,292.00 L642.32,128.60 Q642.32,125.60 645.32,125.60 L656.92,125.60 Q659.92,125.60 659.92,128.60 L659.92,292.00 Z" fill="#0f766e"><title>2025-10 收入 ¥6,500.00</title></path><path d="M665.92,292.00 L665.92,221.77 Q665.92,218.77 668.92,218.77 L680.51,218.77 Q683.51,218.77 683.51,221.77 L683.51,292.00 Z" fill="#c2410c"><title>2025-10 支出 ¥2,860.50</title></path><text x="662.9" y="311.0" text-anchor="middle" font-size="11.5" fill="#5b6570">10月</text><path d="M705.16,292.00 L705.16,128.60 Q705.16,125.60 708.16,125.60 L719.75,125.60 Q722.75,125.60 722.75,128.60 L722.75,292.00 Z" fill="#0f766e"><title>2025-11 收入 ¥6,500.00</title></path><path d="M728.75,292.00 L728.75,218.24 Q728.75,215.24 731.75,215.24 L743.34,215.24 Q746.34,215.24 746.34,218.24 L746.34,292.00 Z" fill="#c2410c"><title>2025-11 支出 ¥2,998.50</title></path><text x="725.8" y="311.0" text-anchor="middle" font-size="11.5" fill="#5b6570">11月</text><path d="M767.99,292.00 L767.99,112.73 Q767.99,109.73 770.99,109.73 L782.58,109.73 Q785.58,109.73 785.58,112.73 L785.58,292.00 Z" fill="#0f766e"><title>2025-12 收入 ¥7,120.00</title></path><path d="M791.58,292.00 L791.58,234.78 Q791.58,231.78 794.58,231.78 L806.18,231.78 Q809.18,231.78 809.18,234.78 L809.18,292.00 Z" fill="#c2410c"><title>2025-12 支出 ¥2,352.50</title></path><text x="788.6" y="311.0" text-anchor="middle" font-size="11.5" fill="#5b6570">12月</text></svg></div>
+      <p class="scroll-hint no-print">← 左右滑动查看完整图表 →</p>
+      <div class="table-wrap"><table class="t-wide">
+<thead><tr>
+<th>月份</th>
+<th class="num">收入（元）</th>
+<th class="num">支出（元）</th>
+<th class="num">净额（元）</th>
+<th class="num">家庭支持（元）</th>
+<th class="num">科研劳务（元）</th>
+<th class="num">报销回款（元）</th>
+</tr></thead><tbody>
+<tr><td>2025-01</td><td class="num">6,500.00</td><td class="num">2,312.50</td><td class="num pos">+4,187.50</td><td class="num">2,000.00</td><td class="num">4,500.00</td><td class="num">0.00</td></tr>
+<tr><td>2025-02</td><td class="num">6,500.00</td><td class="num">2,278.50</td><td class="num pos">+4,221.50</td><td class="num">2,000.00</td><td class="num">4,500.00</td><td class="num">0.00</td></tr>
+<tr><td>2025-03</td><td class="num">6,500.00</td><td class="num">2,184.50</td><td class="num pos">+4,315.50</td><td class="num">2,000.00</td><td class="num">4,500.00</td><td class="num">0.00</td></tr>
+<tr><td>2025-04</td><td class="num">6,500.00</td><td class="num">3,052.50</td><td class="num pos">+3,447.50</td><td class="num">2,000.00</td><td class="num">4,500.00</td><td class="num">0.00</td></tr>
+<tr><td>2025-05</td><td class="num">6,500.00</td><td class="num">2,200.50</td><td class="num pos">+4,299.50</td><td class="num">2,000.00</td><td class="num">4,500.00</td><td class="num">0.00</td></tr>
+<tr><td>2025-06</td><td class="num">6,500.00</td><td class="num">7,183.50</td><td class="num neg">-683.50</td><td class="num">2,000.00</td><td class="num">4,500.00</td><td class="num">0.00</td></tr>
+<tr><td>2025-07</td><td class="num">6,500.00</td><td class="num">2,452.50</td><td class="num pos">+4,047.50</td><td class="num">2,000.00</td><td class="num">4,500.00</td><td class="num">0.00</td></tr>
+<tr><td>2025-08</td><td class="num">6,600.00</td><td class="num">2,200.50</td><td class="num pos">+4,399.50</td><td class="num">2,000.00</td><td class="num">4,500.00</td><td class="num">0.00</td></tr>
+<tr><td>2025-09</td><td class="num">6,566.00</td><td class="num">2,262.50</td><td class="num pos">+4,303.50</td><td class="num">2,066.00</td><td class="num">4,500.00</td><td class="num">0.00</td></tr>
+<tr><td>2025-10</td><td class="num">6,500.00</td><td class="num">2,860.50</td><td class="num pos">+3,639.50</td><td class="num">2,000.00</td><td class="num">4,500.00</td><td class="num">0.00</td></tr>
+<tr><td>2025-11</td><td class="num">6,500.00</td><td class="num">2,998.50</td><td class="num pos">+3,501.50</td><td class="num">2,000.00</td><td class="num">4,500.00</td><td class="num">0.00</td></tr>
+<tr><td>2025-12</td><td class="num">7,120.00</td><td class="num">2,352.50</td><td class="num pos">+4,767.50</td><td class="num">2,000.00</td><td class="num">4,500.00</td><td class="num">620.00</td></tr>
+</tbody>
+<tfoot><tr>
+<td><strong>合计</strong></td>
+<td class="num"><strong>78,786.00</strong></td>
+<td class="num"><strong>34,339.00</strong></td>
+<td class="num"><strong>+44,447.00</strong></td>
+<td class="num"><strong>24,066.00</strong></td>
+<td class="num"><strong>54,000.00</strong></td>
+<td class="num"><strong>620.00</strong></td>
+</tr></tfoot>
+</table></div>
+    </div>
+    <div class="card chart-card">
+      <div class="card-head">
+        <h3>收入分类构成</h3>
+        <div class="legend"><span><i style="background:#0f766e"></i>收入金额</span></div>
+      </div>
+      <div class="chart-scroll"><svg class="chart-cat" viewBox="0 0 760 154" role="img" aria-label="分类金额横向条形图" preserveAspectRatio="xMidYMid meet"><title>分类金额排行</title><text x="4.0" y="13" font-size="11" fill="#8a919b">分类</text><text x="638.0" y="13" font-size="11" fill="#8a919b">金额（元）</text><text x="756.0" y="13" text-anchor="end" font-size="11" fill="#8a919b">占比</text><g><title>科研劳务/补助：¥54,000.00（68.5%），12 笔</title><text x="4.0" y="42.0" font-size="12.5" font-weight="600" fill="#33404b">科研劳务/补助</text><rect x="158.0" y="31.0" width="470.0" height="13" rx="6.5" fill="#f0ece3"/><rect x="158.0" y="31.0" width="470.00" height="13" rx="6.50" fill="#0f766e"/><text x="638.0" y="42.0" font-size="12" fill="#33404b" style="font-variant-numeric:tabular-nums">54,000.00</text><text x="756.0" y="42.0" text-anchor="end" font-size="11.5" fill="#8a919b" style="font-variant-numeric:tabular-nums">68.5%</text></g><g><title>家庭支持：¥24,066.00（30.6%），13 笔</title><text x="4.0" y="73.0" font-size="12.5" font-weight="600" fill="#33404b">家庭支持</text><rect x="158.0" y="62.0" width="470.0" height="13" rx="6.5" fill="#f0ece3"/><rect x="158.0" y="62.0" width="209.46" height="13" rx="6.50" fill="#0f766e"/><text x="638.0" y="73.0" font-size="12" fill="#33404b" style="font-variant-numeric:tabular-nums">24,066.00</text><text x="756.0" y="73.0" text-anchor="end" font-size="11.5" fill="#8a919b" style="font-variant-numeric:tabular-nums">30.6%</text></g><g><title>报销回款：¥620.00（0.8%），1 笔</title><text x="4.0" y="104.0" font-size="12.5" font-weight="600" fill="#33404b">报销回款</text><rect x="158.0" y="93.0" width="470.0" height="13" rx="6.5" fill="#f0ece3"/><rect x="158.0" y="93.0" width="5.40" height="13" rx="2.70" fill="#0f766e"/><text x="638.0" y="104.0" font-size="12" fill="#33404b" style="font-variant-numeric:tabular-nums">620.00</text><text x="756.0" y="104.0" text-anchor="end" font-size="11.5" fill="#8a919b" style="font-variant-numeric:tabular-nums">0.8%</text></g><g><title>同学/朋友转账/AA：¥100.00（0.1%），1 笔</title><text x="4.0" y="135.0" font-size="12.5" font-weight="600" fill="#33404b">同学/朋友转账/AA</text><rect x="158.0" y="124.0" width="470.0" height="13" rx="6.5" fill="#f0ece3"/><rect x="158.0" y="124.0" width="3.00" height="13" rx="1.50" fill="#0f766e"/><text x="638.0" y="135.0" font-size="12" fill="#33404b" style="font-variant-numeric:tabular-nums">100.00</text><text x="756.0" y="135.0" text-anchor="end" font-size="11.5" fill="#8a919b" style="font-variant-numeric:tabular-nums">0.1%</text></g></svg></div>
+      <p class="scroll-hint no-print">← 左右滑动查看完整图表 →</p>
+      <div class="table-wrap"><table class="t-wide">
+<thead><tr>
+<th>排名</th>
+<th>收入分类（含二级）</th>
+<th class="num">金额（元）</th>
+<th class="num">占比</th>
+<th class="num">笔数</th>
+</tr></thead><tbody>
+<tr><td><span class="rank rank-top">01</span></td><td><span class="cell-strong">科研劳务/补助</span><span class="subcats">劳务/补贴 54,000.00（12 笔）</span></td><td class="num">54,000.00</td><td class="num">68.5%</td><td class="num">12</td></tr>
+<tr><td><span class="rank rank-top">02</span></td><td><span class="cell-strong">家庭支持</span><span class="subcats">亲属转账/红包 24,066.00（13 笔）</span></td><td class="num">24,066.00</td><td class="num">30.6%</td><td class="num">13</td></tr>
+<tr><td><span class="rank rank-top">03</span></td><td><span class="cell-strong">报销回款</span><span class="subcats">报销回款 620.00（1 笔）</span></td><td class="num">620.00</td><td class="num">0.8%</td><td class="num">1</td></tr>
+<tr><td><span class="rank">04</span></td><td><span class="cell-strong">同学/朋友转账/AA</span><span class="subcats">朋友转账 100.00（1 笔）</span></td><td class="num">100.00</td><td class="num">0.1%</td><td class="num">1</td></tr>
+</tbody>
+<tfoot><tr>
+<td><strong>合计</strong></td>
+<td>—</td>
+<td class="num"><strong>78,786.00</strong></td>
+<td class="num"><strong>100.0%</strong></td>
+<td class="num"><strong>27</strong></td>
+</tr></tfoot>
+</table></div>
+      <div class="callout callout-info"><p class="callout-title">可支配视角</p><p>外部收入 <strong>¥78,786.00</strong> − 报销回款 <strong>¥620.00</strong> = 可支配收入 <strong>¥78,166.00</strong>；可支配结余（可支配收入 − 外部支出）为 <strong>¥43,827.00</strong>。 可支配口径 = 外部收入 − 报销回款；这是报告中的参考口径。</p></div>
+    </div>
+    <div class="card"><div class="card-head"><h3>收入构成明细</h3><span class="card-sub">按收入来源分组（summary.income_breakdown）</span></div><div class="table-wrap"><table class="t-mid">
+<thead><tr>
+<th>分组</th>
+<th class="num">金额（元）</th>
+<th class="num">占比</th>
+<th class="num">笔数</th>
+</tr></thead><tbody>
+<tr><td><span class="cell-strong">家庭支持</span><span class="subcats">亲属转账/红包 24,066.00（13 笔）</span></td><td class="num">24,066.00</td><td class="num">30.6%</td><td class="num">13</td></tr>
+<tr><td><span class="cell-strong">科研劳务/补助</span></td><td class="num">54,000.00</td><td class="num">68.5%</td><td class="num">12</td></tr>
+<tr><td><span class="cell-strong">报销回款</span></td><td class="num">620.00</td><td class="num">0.8%</td><td class="num">1</td></tr>
+<tr><td><span class="cell-strong">同学/朋友转账/AA</span></td><td class="num">100.00</td><td class="num">0.1%</td><td class="num">1</td></tr>
+</tbody>
+<tfoot><tr>
+<td><strong>合计</strong></td>
+<td class="num"><strong>78,786.00</strong></td>
+<td class="num"><strong>100.0%</strong></td>
+<td class="num"><strong>27</strong></td>
+</tr></tfoot>
+</table></div></div>
+  </section>
+
+  <!-- 04 支出结构与 Top 商家 -->
+  <section class="section" id="expense" data-tone="expense">
+    <div class="section-head">
+      <span class="section-no">04</span>
+      <div>
+        <h2>支出结构与 Top 商家</h2>
+        <p class="section-lead">钱花到了哪里：一级分类排行、二级分类、Top 商家，以及校园内外的消费分布。</p>
+      </div>
+    </div>
+    <p class="section-note">统计区间内，外部支出合计 <strong>¥34,339.00</strong>，月均 ¥2,861.58；最大支出类别为「<strong>住房/水电/洗衣</strong>」（<strong>¥21,600.00</strong>，占 <strong>62.9%</strong>）；退款 <strong>¥218.00</strong> 已冲减支出。分类按交易对方与商品说明重新判定，不直接沿用平台分类；图表按金额降序展示，完整分类与二级分类见下表。</p>
+    <div class="card chart-card">
+      <div class="card-head">
+        <h3>支出分类排行</h3>
+        <div class="legend"><span><i style="background:#c2410c"></i>支出金额</span></div>
+      </div>
+      <div class="chart-scroll"><svg class="chart-cat" viewBox="0 0 760 371" role="img" aria-label="分类金额横向条形图" preserveAspectRatio="xMidYMid meet"><title>分类金额排行</title><text x="4.0" y="13" font-size="11" fill="#8a919b">分类</text><text x="638.0" y="13" font-size="11" fill="#8a919b">金额（元）</text><text x="756.0" y="13" text-anchor="end" font-size="11" fill="#8a919b">占比</text><g><title>住房/水电/洗衣：¥21,600.00（62.9%），12 笔</title><text x="4.0" y="42.0" font-size="12.5" font-weight="600" fill="#33404b">住房/水电/洗衣</text><rect x="158.0" y="31.0" width="470.0" height="13" rx="6.5" fill="#f0ece3"/><rect x="158.0" y="31.0" width="470.00" height="13" rx="6.50" fill="#c2410c"/><text x="638.0" y="42.0" font-size="12" fill="#33404b" style="font-variant-numeric:tabular-nums">21,600.00</text><text x="756.0" y="42.0" text-anchor="end" font-size="11.5" fill="#8a919b" style="font-variant-numeric:tabular-nums">62.9%</text></g><g><title>数码电器：¥4,999.00（14.6%），2 笔</title><text x="4.0" y="73.0" font-size="12.5" font-weight="600" fill="#33404b">数码电器</text><rect x="158.0" y="62.0" width="470.0" height="13" rx="6.5" fill="#f0ece3"/><rect x="158.0" y="62.0" width="108.77" height="13" rx="6.50" fill="#c2410c"/><text x="638.0" y="73.0" font-size="12" fill="#33404b" style="font-variant-numeric:tabular-nums">4,999.00</text><text x="756.0" y="73.0" text-anchor="end" font-size="11.5" fill="#8a919b" style="font-variant-numeric:tabular-nums">14.6%</text></g><g><title>日用百货：¥2,094.00（6.1%），25 笔</title><text x="4.0" y="104.0" font-size="12.5" font-weight="600" fill="#33404b">日用百货</text><rect x="158.0" y="93.0" width="470.0" height="13" rx="6.5" fill="#f0ece3"/><rect x="158.0" y="93.0" width="45.56" height="13" rx="6.50" fill="#c2410c"/><text x="638.0" y="104.0" font-size="12" fill="#33404b" style="font-variant-numeric:tabular-nums">2,094.00</text><text x="756.0" y="104.0" text-anchor="end" font-size="11.5" fill="#8a919b" style="font-variant-numeric:tabular-nums">6.1%</text></g><g><title>餐饮：¥1,916.00（5.6%），38 笔</title><text x="4.0" y="135.0" font-size="12.5" font-weight="600" fill="#33404b">餐饮</text><rect x="158.0" y="124.0" width="470.0" height="13" rx="6.5" fill="#f0ece3"/><rect x="158.0" y="124.0" width="41.69" height="13" rx="6.50" fill="#c2410c"/><text x="638.0" y="135.0" font-size="12" fill="#33404b" style="font-variant-numeric:tabular-nums">1,916.00</text><text x="756.0" y="135.0" text-anchor="end" font-size="11.5" fill="#8a919b" style="font-variant-numeric:tabular-nums">5.6%</text></g><g><title>医疗健康：¥860.00（2.5%），3 笔</title><text x="4.0" y="166.0" font-size="12.5" font-weight="600" fill="#33404b">医疗健康</text><rect x="158.0" y="155.0" width="470.0" height="13" rx="6.5" fill="#f0ece3"/><rect x="158.0" y="155.0" width="18.71" height="13" rx="6.50" fill="#c2410c"/><text x="638.0" y="166.0" font-size="12" fill="#33404b" style="font-variant-numeric:tabular-nums">860.00</text><text x="756.0" y="166.0" text-anchor="end" font-size="11.5" fill="#8a919b" style="font-variant-numeric:tabular-nums">2.5%</text></g><g><title>酒店旅游：¥860.00（2.5%），1 笔</title><text x="4.0" y="197.0" font-size="12.5" font-weight="600" fill="#33404b">酒店旅游</text><rect x="158.0" y="186.0" width="470.0" height="13" rx="6.5" fill="#f0ece3"/><rect x="158.0" y="186.0" width="18.71" height="13" rx="6.50" fill="#c2410c"/><text x="638.0" y="197.0" font-size="12" fill="#33404b" style="font-variant-numeric:tabular-nums">860.00</text><text x="756.0" y="197.0" text-anchor="end" font-size="11.5" fill="#8a919b" style="font-variant-numeric:tabular-nums">2.5%</text></g><g><title>服饰美妆：¥798.00（2.3%），2 笔</title><text x="4.0" y="228.0" font-size="12.5" font-weight="600" fill="#33404b">服饰美妆</text><rect x="158.0" y="217.0" width="470.0" height="13" rx="6.5" fill="#f0ece3"/><rect x="158.0" y="217.0" width="17.36" height="13" rx="6.50" fill="#c2410c"/><text x="638.0" y="228.0" font-size="12" fill="#33404b" style="font-variant-numeric:tabular-nums">798.00</text><text x="756.0" y="228.0" text-anchor="end" font-size="11.5" fill="#8a919b" style="font-variant-numeric:tabular-nums">2.3%</text></g><g><title>通讯网络：¥708.00（2.1%），12 笔</title><text x="4.0" y="259.0" font-size="12.5" font-weight="600" fill="#33404b">通讯网络</text><rect x="158.0" y="248.0" width="470.0" height="13" rx="6.5" fill="#f0ece3"/><rect x="158.0" y="248.0" width="15.41" height="13" rx="6.50" fill="#c2410c"/><text x="638.0" y="259.0" font-size="12" fill="#33404b" style="font-variant-numeric:tabular-nums">708.00</text><text x="756.0" y="259.0" text-anchor="end" font-size="11.5" fill="#8a919b" style="font-variant-numeric:tabular-nums">2.1%</text></g><g><title>文化娱乐/订阅：¥300.00（0.9%），12 笔</title><text x="4.0" y="290.0" font-size="12.5" font-weight="600" fill="#33404b">文化娱乐/订阅</text><rect x="158.0" y="279.0" width="470.0" height="13" rx="6.5" fill="#f0ece3"/><rect x="158.0" y="279.0" width="6.53" height="13" rx="3.26" fill="#c2410c"/><text x="638.0" y="290.0" font-size="12" fill="#33404b" style="font-variant-numeric:tabular-nums">300.00</text><text x="756.0" y="290.0" text-anchor="end" font-size="11.5" fill="#8a919b" style="font-variant-numeric:tabular-nums">0.9%</text></g><g><title>学习/教育：¥156.00（0.5%），2 笔</title><text x="4.0" y="321.0" font-size="12.5" font-weight="600" fill="#33404b">学习/教育</text><rect x="158.0" y="310.0" width="470.0" height="13" rx="6.5" fill="#f0ece3"/><rect x="158.0" y="310.0" width="3.39" height="13" rx="1.70" fill="#c2410c"/><text x="638.0" y="321.0" font-size="12" fill="#33404b" style="font-variant-numeric:tabular-nums">156.00</text><text x="756.0" y="321.0" text-anchor="end" font-size="11.5" fill="#8a919b" style="font-variant-numeric:tabular-nums">0.5%</text></g><g><title>其余 1 类：¥48.00（0.1%），12 笔</title><text x="4.0" y="352.0" font-size="12.5" font-weight="600" fill="#33404b">其余 1 类</text><rect x="158.0" y="341.0" width="470.0" height="13" rx="6.5" fill="#f0ece3"/><rect x="158.0" y="341.0" width="3.00" height="13" rx="1.50" fill="#94a3b8"/><text x="638.0" y="352.0" font-size="12" fill="#33404b" style="font-variant-numeric:tabular-nums">48.00</text><text x="756.0" y="352.0" text-anchor="end" font-size="11.5" fill="#8a919b" style="font-variant-numeric:tabular-nums">0.1%</text></g></svg><p class="note-line">图表展示金额最高的 10 类，其余 1 类合并为「其余 1 类」；完整分类见下表。</p></div>
+      <p class="scroll-hint no-print">← 左右滑动查看完整图表 →</p>
+      <div class="table-wrap"><table class="t-wide">
+<thead><tr>
+<th>排名</th>
+<th>支出分类（含二级）</th>
+<th class="num">金额（元）</th>
+<th class="num">占比</th>
+<th class="num">笔数</th>
+</tr></thead><tbody>
+<tr><td><span class="rank rank-top">01</span></td><td><span class="cell-strong">住房/水电/洗衣</span><span class="subcats">水电/物业/洗衣 21,600.00（12 笔）</span></td><td class="num">21,600.00</td><td class="num">62.9%</td><td class="num">12</td></tr>
+<tr><td><span class="rank rank-top">02</span></td><td><span class="cell-strong">数码电器</span><span class="subcats">数码/家电 4,999.00（2 笔）</span></td><td class="num">4,999.00</td><td class="num">14.6%</td><td class="num">2</td></tr>
+<tr><td><span class="rank rank-top">03</span></td><td><span class="cell-strong">日用百货</span><span class="subcats">超市/电商 2,094.00（25 笔）</span></td><td class="num">2,094.00</td><td class="num">6.1%</td><td class="num">25</td></tr>
+<tr><td><span class="rank">04</span></td><td><span class="cell-strong">餐饮</span><span class="subcats">正餐/外卖/小吃 1,580.00（26 笔） · 食堂/校内餐饮 336.00（12 笔）</span></td><td class="num">1,916.00</td><td class="num">5.6%</td><td class="num">38</td></tr>
+<tr><td><span class="rank">05</span></td><td><span class="cell-strong">医疗健康</span><span class="subcats">医院/药品/诊疗 860.00（3 笔）</span></td><td class="num">860.00</td><td class="num">2.5%</td><td class="num">3</td></tr>
+<tr><td><span class="rank">06</span></td><td><span class="cell-strong">酒店旅游</span><span class="subcats">酒店/旅行/景区 860.00（1 笔）</span></td><td class="num">860.00</td><td class="num">2.5%</td><td class="num">1</td></tr>
+<tr><td><span class="rank">07</span></td><td><span class="cell-strong">服饰美妆</span><span class="subcats">服饰/美护 798.00（2 笔）</span></td><td class="num">798.00</td><td class="num">2.3%</td><td class="num">2</td></tr>
+<tr><td><span class="rank">08</span></td><td><span class="cell-strong">通讯网络</span><span class="subcats">话费/网络 708.00（12 笔）</span></td><td class="num">708.00</td><td class="num">2.1%</td><td class="num">12</td></tr>
+<tr><td><span class="rank">09</span></td><td><span class="cell-strong">文化娱乐/订阅</span><span class="subcats">会员/订阅/软件服务 300.00（12 笔）</span></td><td class="num">300.00</td><td class="num">0.9%</td><td class="num">12</td></tr>
+<tr><td><span class="rank">10</span></td><td><span class="cell-strong">学习/教育</span><span class="subcats">图书/课程/考试 156.00（2 笔）</span></td><td class="num">156.00</td><td class="num">0.5%</td><td class="num">2</td></tr>
+<tr><td><span class="rank">11</span></td><td><span class="cell-strong">交通出行</span><span class="subcats">交通出行 48.00（12 笔）</span></td><td class="num">48.00</td><td class="num">0.1%</td><td class="num">12</td></tr>
+</tbody>
+<tfoot><tr>
+<td><strong>合计</strong></td>
+<td>—</td>
+<td class="num"><strong>34,339.00</strong></td>
+<td class="num"><strong>100.0%</strong></td>
+<td class="num"><strong>121</strong></td>
+</tr></tfoot>
+</table></div>
+    </div>
+    <div class="card"><div class="card-head"><h3>大额与一次性支出</h3><span class="card-sub">单独列示，避免误判为月度常态</span></div><div class="table-wrap"><table class="t-wide">
+<thead><tr>
+<th>日期</th>
+<th>项目</th>
+<th>类别</th>
+<th class="num">金额（元）</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>2025-06-18</td><td>示例数码城</td><td>数码电器</td><td class="num">4,999.00</td><td class="muted">笔记本电脑</td></tr>
+<tr><td>2025-01-01</td><td>示例公寓</td><td>住房/水电/洗衣</td><td class="num">1,800.00</td><td class="muted">房租</td></tr>
+<tr><td>2025-02-01</td><td>示例公寓</td><td>住房/水电/洗衣</td><td class="num">1,800.00</td><td class="muted">房租</td></tr>
+<tr><td>2025-03-01</td><td>示例公寓</td><td>住房/水电/洗衣</td><td class="num">1,800.00</td><td class="muted">房租</td></tr>
+<tr><td>2025-04-01</td><td>示例公寓</td><td>住房/水电/洗衣</td><td class="num">1,800.00</td><td class="muted">房租</td></tr>
+<tr><td>2025-05-01</td><td>示例公寓</td><td>住房/水电/洗衣</td><td class="num">1,800.00</td><td class="muted">房租</td></tr>
+<tr><td>2025-06-01</td><td>示例公寓</td><td>住房/水电/洗衣</td><td class="num">1,800.00</td><td class="muted">房租</td></tr>
+<tr><td>2025-07-01</td><td>示例公寓</td><td>住房/水电/洗衣</td><td class="num">1,800.00</td><td class="muted">房租</td></tr>
+<tr><td>2025-08-01</td><td>示例公寓</td><td>住房/水电/洗衣</td><td class="num">1,800.00</td><td class="muted">房租</td></tr>
+<tr><td>2025-09-01</td><td>示例公寓</td><td>住房/水电/洗衣</td><td class="num">1,800.00</td><td class="muted">房租</td></tr>
+<tr><td>2025-10-01</td><td>示例公寓</td><td>住房/水电/洗衣</td><td class="num">1,800.00</td><td class="muted">房租</td></tr>
+<tr><td>2025-11-01</td><td>示例公寓</td><td>住房/水电/洗衣</td><td class="num">1,800.00</td><td class="muted">房租</td></tr>
+<tr><td>2025-12-01</td><td>示例公寓</td><td>住房/水电/洗衣</td><td class="num">1,800.00</td><td class="muted">房租</td></tr>
+<tr><td>2025-04-20</td><td>示例酒店</td><td>酒店旅游</td><td class="num">860.00</td><td class="muted">住宿两晚</td></tr>
+<tr><td>2025-10-12</td><td>示例医院</td><td>医疗健康</td><td class="num">480.00</td><td class="muted">体检</td></tr>
+<tr><td>2025-11-11</td><td>示例服饰店</td><td>服饰美妆</td><td class="num">399.00</td><td class="muted">冬季外套</td></tr>
+<tr><td>2025-11-22</td><td>示例服饰店</td><td>服饰美妆</td><td class="num">399.00</td><td class="muted">外套</td></tr>
+</tbody>
+<tfoot><tr>
+<td><strong>展示项合计</strong></td>
+<td>—</td>
+<td>—</td>
+<td class="num"><strong>28,737.00</strong></td>
+<td class="muted">共 17 项</td>
+</tr></tfoot>
+</table></div><p class="note-line">单笔金额较大或耐用品 / 一次性支出会显著抬高当期支出，不宜简单外推为月度常态；完整明细见账本。</p></div>
+    <div class="card"><div class="card-head"><h3>订阅 / 自动续费类支出</h3><span class="card-sub">来自 summary.subscriptions</span></div><div class="table-wrap"><table class="t-mid">
+<thead><tr>
+<th>项目</th>
+<th class="num">年度累计（元）</th>
+<th class="num">笔数</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>视频会员</td><td class="num">300.00</td><td class="num">12</td><td class="muted">按商户/商品关键词识别；含连续包月/包年/按量服务，具体以账单为准</td></tr>
+</tbody>
+<tfoot><tr>
+<td><strong>合计</strong></td>
+<td class="num"><strong>300.00</strong></td>
+<td class="num"><strong>12</strong></td>
+<td>—</td>
+</tr></tfoot>
+</table></div><p class="note-line">建议逐项确认是否仍在使用，并核对自动续费扣款。</p></div>
+    <div class="card">
+      <div class="card-head"><h3>Top 商家</h3><span class="card-sub">按累计金额排序 · 仅展示主要商家，完整明细见账本</span></div>
+      <div class="table-wrap"><table class="t-wide">
+<thead><tr>
+<th>排名</th>
+<th>商家</th>
+<th class="num">金额（元）</th>
+<th class="num">占外部支出</th>
+<th class="num">笔数</th>
+<th>分类</th>
+</tr></thead><tbody>
+<tr><td><span class="rank rank-top">01</span></td><td>示例公寓</td><td class="num">21,600.00</td><td class="num">62.9%</td><td class="num">12</td><td class="muted">住房/水电/洗衣</td></tr>
+<tr><td><span class="rank rank-top">02</span></td><td>示例数码城</td><td class="num">4,999.00</td><td class="num">14.6%</td><td class="num">1</td><td class="muted">数码电器</td></tr>
+<tr><td><span class="rank rank-top">03</span></td><td>示例餐厅</td><td class="num">1,196.00</td><td class="num">3.5%</td><td class="num">13</td><td class="muted">餐饮</td></tr>
+<tr><td><span class="rank">04</span></td><td>示例百货</td><td class="num">1,056.00</td><td class="num">3.1%</td><td class="num">12</td><td class="muted">日用百货</td></tr>
+<tr><td><span class="rank">05</span></td><td>示例超市</td><td class="num">1,038.00</td><td class="num">3.0%</td><td class="num">12</td><td class="muted">日用百货</td></tr>
+<tr><td><span class="rank">06</span></td><td>示例酒店</td><td class="num">860.00</td><td class="num">2.5%</td><td class="num">1</td><td class="muted">酒店旅游</td></tr>
+<tr><td><span class="rank">07</span></td><td>示例服饰店</td><td class="num">798.00</td><td class="num">2.3%</td><td class="num">2</td><td class="muted">服饰美妆</td></tr>
+<tr><td><span class="rank">08</span></td><td>示例通信运营商</td><td class="num">708.00</td><td class="num">2.1%</td><td class="num">12</td><td class="muted">通讯网络</td></tr>
+<tr><td><span class="rank">09</span></td><td>示例医院</td><td class="num">600.00</td><td class="num">1.7%</td><td class="num">2</td><td class="muted">医疗健康</td></tr>
+<tr><td><span class="rank">10</span></td><td>示例食堂</td><td class="num">336.00</td><td class="num">1.0%</td><td class="num">12</td><td class="muted">餐饮</td></tr>
+<tr><td><span class="rank">11</span></td><td>示例视频会员</td><td class="num">300.00</td><td class="num">0.9%</td><td class="num">12</td><td class="muted">文化娱乐/订阅</td></tr>
+<tr><td><span class="rank">12</span></td><td>示例口腔诊所</td><td class="num">260.00</td><td class="num">0.8%</td><td class="num">1</td><td class="muted">医疗健康</td></tr>
+</tbody>
+<tfoot><tr>
+<td><strong>前 12 家合计</strong></td>
+<td>—</td>
+<td class="num"><strong>33,751.00</strong></td>
+<td class="num"><strong>98.3%</strong></td>
+<td class="num"><strong>92</strong></td>
+<td>—</td>
+</tr></tfoot>
+</table></div><p class="note-line">共 16 家商家，表格展示前 12 家；完整明细见 ledger.xlsx 与 summary.json。</p>
+    </div>
+    <div class="card chart-card"><div class="card-head"><h3>校园消费 vs 校外消费</h3><div class="legend"><span><i style="background:#c2410c"></i>校外消费</span><span><i style="background:#0f766e"></i>校园内消费</span></div></div><div class="chart-scroll"><svg class="chart-cat" viewBox="0 0 760 92" role="img" aria-label="分类金额横向条形图" preserveAspectRatio="xMidYMid meet"><title>分类金额排行</title><text x="4.0" y="13" font-size="11" fill="#8a919b">分类</text><text x="638.0" y="13" font-size="11" fill="#8a919b">金额（元）</text><text x="756.0" y="13" text-anchor="end" font-size="11" fill="#8a919b">占比</text><g><title>校外消费：¥34,003.00（99.0%），109 笔</title><text x="4.0" y="42.0" font-size="12.5" font-weight="600" fill="#33404b">校外消费</text><rect x="158.0" y="31.0" width="470.0" height="13" rx="6.5" fill="#f0ece3"/><rect x="158.0" y="31.0" width="470.00" height="13" rx="6.50" fill="#c2410c"/><text x="638.0" y="42.0" font-size="12" fill="#33404b" style="font-variant-numeric:tabular-nums">34,003.00</text><text x="756.0" y="42.0" text-anchor="end" font-size="11.5" fill="#8a919b" style="font-variant-numeric:tabular-nums">99.0%</text></g><g><title>校园内消费：¥336.00（1.0%），12 笔</title><text x="4.0" y="73.0" font-size="12.5" font-weight="600" fill="#33404b">校园内消费</text><rect x="158.0" y="62.0" width="470.0" height="13" rx="6.5" fill="#f0ece3"/><rect x="158.0" y="62.0" width="4.64" height="13" rx="2.32" fill="#0f766e"/><text x="638.0" y="73.0" font-size="12" fill="#33404b" style="font-variant-numeric:tabular-nums">336.00</text><text x="756.0" y="73.0" text-anchor="end" font-size="11.5" fill="#8a919b" style="font-variant-numeric:tabular-nums">1.0%</text></g></svg></div><p class="scroll-hint no-print">← 左右滑动查看完整图表 →</p><div class="table-wrap"><table class="t-mid">
+<thead><tr>
+<th>分类</th>
+<th class="num">金额（元）</th>
+<th class="num">占比</th>
+<th class="num">笔数</th>
+</tr></thead><tbody>
+<tr><td>校外消费</td><td class="num">34,003.00</td><td class="num">99.0%</td><td class="num">109</td></tr>
+<tr><td>校园内消费</td><td class="num">336.00</td><td class="num">1.0%</td><td class="num">12</td></tr>
+</tbody>
+<tfoot><tr>
+<td><strong>合计</strong></td>
+<td class="num"><strong>34,339.00</strong></td>
+<td class="num"><strong>100.0%</strong></td>
+<td class="num"><strong>121</strong></td>
+</tr></tfoot>
+</table></div><p class="note-line">校园内消费含食堂/校内餐饮、平台缴费、校园网费、校内打印/考试等；按交易对方与商品说明识别。</p></div>
+  </section>
+
+  <!-- 05 三源对账与去重 -->
+  <section class="section" id="recon" data-tone="net">
+    <div class="section-head">
+      <span class="section-no">05</span>
+      <div>
+        <h2>三源对账与去重</h2>
+        <p class="section-lead">银行是资金清算层，不是第三份可加总的账：内部流转、退款冲减与银行↔平台重复项如何处理，以及是否闭环。</p>
+      </div>
+    </div>
+    <div class="recon-card ok"><span class="recon-icon" aria-hidden="true">✓</span><div class="recon-body"><p class="recon-label">三源闭环校验通过</p><p class="recon-detail">银行流水 0 行；余额连续性未通过 0 行。</p><div class="recon-meta"><span class="recon-chip">银行净变动 <b>¥0.00</b></span><span class="recon-chip">未匹配银行 <b>0 行 / ¥0.00</b></span><span class="recon-chip">平台卡支付未匹配 <b>0 笔 / ¥0.00</b></span></div></div></div>
+    <div class="card">
+      <div class="card-head"><h3>对账总览</h3><span class="card-sub">银行流水、匹配结果与未匹配项</span></div>
+      <div class="table-wrap"><table class="t-wide">
+<thead><tr>
+<th>项目</th>
+<th class="num">笔数 / 行数</th>
+<th class="num">金额（元）</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>银行流水总行数</td><td class="num">0 行</td><td>—</td><td>原始银行流水行数</td></tr>
+<tr><td>银行借方合计</td><td>—</td><td class="num">0.00</td><td>原始借方（支出方向）</td></tr>
+<tr><td>银行贷方合计</td><td>—</td><td class="num">0.00</td><td>原始贷方（收入方向）</td></tr>
+<tr><td>银行 → 支付宝匹配</td><td class="num">0 笔</td><td class="num">0.00</td><td>同一笔卡支付保留支付宝侧明细</td></tr>
+<tr><td>银行 → 微信匹配</td><td class="num">0 笔</td><td class="num">0.00</td><td>同一笔卡支付保留微信侧明细</td></tr>
+<tr><td>未匹配银行流水</td><td class="num">0 行</td><td class="num">0.00</td><td>逐条见下表</td></tr>
+<tr><td>平台卡支付未匹配</td><td class="num">0 笔</td><td class="num">0.00</td><td>平台标记为银行卡支付但银行侧未匹配</td></tr>
+<tr><td>银行重复 / 内部流转剔除</td><td class="num">0 行</td><td>—</td><td>不与外部收支重复计算</td></tr>
+<tr><td>银行账面净变动</td><td>—</td><td class="num">0.00</td><td>贷方 − 借方；不等同于净结余</td></tr>
+</tbody>
+</table></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>内部流转与退款冲减</h3><span class="card-sub">不计入外部收入 / 外部支出</span></div>
+      <div class="table-wrap"><table class="t-wide">
+<thead><tr>
+<th>类型</th>
+<th class="num">笔数</th>
+<th class="num">金额（元）</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr><td>微信零钱提现（零钱 → 银行卡）</td><td class="num">0 笔</td><td class="num">0.00</td><td>到账 0.00、手续费 0.00；内部流转，不计收入</td></tr>
+<tr><td>支付宝花呗还款</td><td class="num">12 笔</td><td class="num">6,000.00</td><td>与银行「支付宝-还款」对应；内部流转，不计支出</td></tr>
+<tr><td>银行重复卡支付（与平台匹配）</td><td class="num">0 笔</td><td class="num">0.00</td><td>保留平台侧明细，银行侧剔除；不重复计入支出</td></tr>
+<tr><td>其他：platform_refund_duplicate</td><td class="num">0 笔</td><td class="num">0.00</td><td>内部流转，不计收支</td></tr>
+<tr><td>退款冲减（合计）</td><td>—</td><td class="num">218.00</td><td>冲减外部支出，不计收入；不重复冲减</td></tr>
+<tr><td>提现手续费</td><td>—</td><td class="num">0.00</td><td>计入金融服务支出；微信提现为中性交易，手续费需单列</td></tr>
+<tr><td>内部流转合计</td><td>—</td><td class="num">6,000.00</td><td>提现、花呗还款、银行重复卡支付等，不计入外部收支</td></tr>
+</tbody>
+</table></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>未匹配银行流水</h3><span class="card-sub">逐条列示与原因说明</span></div>
+      <div class="callout callout-ok"><p class="callout-title">未匹配银行流水为 0</p><p>所有银行流水均已匹配、归类或剔除；如存在平台侧未匹配卡支付，请见对账总览。</p></div>
+    </div>
+    <div class="callout callout-ok"><p class="callout-title">闭环校验通过</p><p>外部收入 − 外部支出 = 净结余 <strong>¥44,447.00</strong>；银行账面净变动（贷方 − 借方）= <strong>¥0.00</strong>。两者差额为 <strong>¥44,447.00</strong>，可能由平台钱包余额变动、现金存取、花呗额度与跨期结算等因素造成；若期初/期末余额未知，无法逐分闭环，需结合摘要说明理解。 摘要说明：银行流水 0 行；余额连续性未通过 0 行。</p></div>
+  </section>
+
+  <!-- 06 关键洞察与预算建议 -->
+  <section class="section" id="insights" data-tone="gold">
+    <div class="section-head">
+      <span class="section-no">06</span>
+      <div>
+        <h2>关键洞察与 2026 预算建议</h2>
+        <p class="section-lead">从数字到行动：哪些结论值得记住，2026 年可以怎样设置预算与消费边界。</p>
+      </div>
+    </div>
+    <div class="section-note">以下洞察优先采用 <code>summary.json</code> 的 <code>insights</code> 字段；若摘要未提供，则由渲染器依据摘要数据自动归纳并明确标注。所有建议均以本报告数字为依据，不构成投资、税务或信贷意见。</div>
+    <div class="insight-grid"><article class="insight"><span class="insight-no">INSIGHT 01</span><h3>住房/水电/洗衣 是当前最大支出类别</h3><p>金额 21,600.00 元，占外部支出 62.9%。</p><span class="evidence-label">数据依据</span><span class="evidence">expense_categories[0]</span></article><article class="insight"><span class="insight-no">INSIGHT 02</span><h3>最高支出月份</h3><p>2025-06 支出 7,183.50 元。</p><span class="evidence-label">数据依据</span><span class="evidence">monthly</span></article><article class="insight"><span class="insight-no">INSIGHT 03</span><h3>识别到周期性/订阅类支出</h3><p>共 1 类，合计 300.00 元；主要包括 视频会员。</p><span class="evidence-label">数据依据</span><span class="evidence">subscriptions</span></article><article class="insight"><span class="insight-no">INSIGHT 04</span><h3>退款已冲减支出</h3><p>退款合计 218.00 元；退款行按原交易月份与分类冲减。</p><span class="evidence-label">数据依据</span><span class="evidence">refund_total</span></article></div>
+    <div class="card">
+      <div class="card-head"><h3>2026 年预算与行动建议</h3><span class="card-sub">以 2025 年实际数据为基线</span></div>
+      <p class="section-note">摘要未提供预算建议，以下为渲染器按 2025 年实际分类支出自动测算：以 <strong>「保持较高储蓄率并留出弹性」</strong> 为目标，对金额 ≥ 100 元的类别按 <strong>98%</strong> 测算并取整到 10 元，小额类别（&lt; 100 元）维持实际金额；月度参考上限 = 年度预算 ÷ 12 向上取整到 10 元。该测算为机械规则，未考虑价格变化、收入变化与大额计划性支出。</p>
+<div class="table-wrap"><table class="t-wide">
+<thead><tr>
+<th>类别</th>
+<th class="num">2025 实际（元）</th>
+<th class="num">2026 建议预算（元）</th>
+<th class="num">月度参考上限（元）</th>
+<th class="num">较 2025 变化</th>
+<th>依据</th>
+</tr></thead><tbody>
+<tr><td>住房/水电/洗衣</td><td class="num">21,600.00</td><td class="num">21,170.00</td><td class="num">1,770.00</td><td class="num pos">-430.00（-2.0%）</td><td class="muted">按 2025 实际 × 0.98 测算并取整到 10 元</td></tr>
+<tr><td>数码电器</td><td class="num">4,999.00</td><td class="num">4,900.00</td><td class="num">410.00</td><td class="num pos">-99.00（-2.0%）</td><td class="muted">按 2025 实际 × 0.98 测算并取整到 10 元</td></tr>
+<tr><td>日用百货</td><td class="num">2,094.00</td><td class="num">2,050.00</td><td class="num">180.00</td><td class="num pos">-44.00（-2.1%）</td><td class="muted">按 2025 实际 × 0.98 测算并取整到 10 元</td></tr>
+<tr><td>餐饮</td><td class="num">1,916.00</td><td class="num">1,880.00</td><td class="num">160.00</td><td class="num pos">-36.00（-1.9%）</td><td class="muted">按 2025 实际 × 0.98 测算并取整到 10 元</td></tr>
+<tr><td>医疗健康</td><td class="num">860.00</td><td class="num">840.00</td><td class="num">70.00</td><td class="num pos">-20.00（-2.3%）</td><td class="muted">按 2025 实际 × 0.98 测算并取整到 10 元</td></tr>
+<tr><td>酒店旅游</td><td class="num">860.00</td><td class="num">840.00</td><td class="num">70.00</td><td class="num pos">-20.00（-2.3%）</td><td class="muted">按 2025 实际 × 0.98 测算并取整到 10 元</td></tr>
+<tr><td>服饰美妆</td><td class="num">798.00</td><td class="num">780.00</td><td class="num">70.00</td><td class="num pos">-18.00（-2.3%）</td><td class="muted">按 2025 实际 × 0.98 测算并取整到 10 元</td></tr>
+<tr><td>通讯网络</td><td class="num">708.00</td><td class="num">690.00</td><td class="num">60.00</td><td class="num pos">-18.00（-2.5%）</td><td class="muted">按 2025 实际 × 0.98 测算并取整到 10 元</td></tr>
+<tr><td>文化娱乐/订阅</td><td class="num">300.00</td><td class="num">290.00</td><td class="num">30.00</td><td class="num pos">-10.00（-3.3%）</td><td class="muted">按 2025 实际 × 0.98 测算并取整到 10 元</td></tr>
+<tr><td>学习/教育</td><td class="num">156.00</td><td class="num">150.00</td><td class="num">20.00</td><td class="num pos">-6.00（-3.8%）</td><td class="muted">按 2025 实际 × 0.98 测算并取整到 10 元</td></tr>
+<tr><td>交通出行</td><td class="num">48.00</td><td class="num">48.00</td><td>—</td><td class="num">0.00（0.0%）</td><td class="muted">小额类别维持实际金额</td></tr>
+</tbody>
+<tfoot><tr>
+<td><strong>合计</strong></td>
+<td class="num"><strong>34,339.00</strong></td>
+<td class="num"><strong>33,638.00</strong></td>
+<td>—</td>
+<td><strong>-701.00（-2.0%）</strong></td>
+<td>—</td>
+</tr></tfoot>
+</table></div>
+<div class="callout callout-info"><p class="callout-title">情景测算</p><p>若 <strong>2026 年收入与 2025 年持平（¥78,786.00）</strong>，按建议预算合计（<strong>¥33,638.00</strong>）测算，预计可结余 <strong>¥45,148.00</strong>，储蓄率约 <strong>57.3%</strong>。 相较 2025 年支出 <strong>¥34,339.00</strong>，减少 <strong>¥701.00</strong>（<strong>-2.0%</strong>）。</p></div>
+<h4 class="subhead">行动清单</h4>
+<ul class="action-list"><li>2026 年外部支出目标控制在 <strong>¥33,638.00</strong> 以内（较 2025 年减少 <strong>¥701.00</strong>）；若收入与 2025 年持平，预计可结余 <strong>¥45,148.00</strong>。</li><li>把「<strong>住房/水电/洗衣</strong>」作为首要管控项：2025 年支出 <strong>¥21,600.00</strong>，建议按月上限约 <strong>¥1,770.00</strong> 执行，并在每月末复盘一次。</li><li>逐项核对订阅 / 自动续费类支出（1 项、年度累计 <strong>¥300.00</strong>）：取消不再使用的会员，保留的优先选择性价比更高的付费周期。</li><li>把报销回款（<strong>¥620.00</strong>）与科研劳务（<strong>¥54,000.00</strong>）单独记账，合计占收入 <strong>69.3%</strong>；垫付报销到账后优先补齐日常账户，避免被误当作可支配收入花掉。</li><li>对最大单一商家「<strong>示例公寓</strong>」设置月度消费提醒：2025 年累计 <strong>¥21,600.00</strong>（占支出 <strong>62.9%</strong>，12 笔）。</li></ul>
+    </div>
+  </section>
+
+  <!-- 07 口径与局限 -->
+  <section class="section" id="appendix" data-tone="muted">
+    <div class="section-head">
+      <span class="section-no">07</span>
+      <div>
+        <h2>附录：口径与局限</h2>
+        <p class="section-lead">这份报告如何计算、哪些内容没有纳入、数字之间是否自洽。</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>口径说明</h3><span class="card-sub">与 methodology 一致的统一口径</span></div>
+      <ol class="scope-list"><li><strong>覆盖范围</strong>：本次分析覆盖 <strong>2025-01-01 至 2025-12-28</strong> 的账单（微信支付、支付宝）；银行流水截至 <strong>2025-12-28</strong>。</li><li><strong>外部现金流</strong>：仅统计本人与外部之间的真实收支；本人账户之间的搬钱（零钱提现、花呗还款、同名账户互转、ATM 存取现等）不计收入或支出；退款冲减原支出、不计收入；所有金额按分位四舍五入。</li><li><strong>微信口径</strong>：以账单「收/支」方向为准：原始收入 <strong>¥24,295.00</strong>、原始支出 <strong>¥9,089.00</strong>；退款 <strong>¥129.00</strong> 冲减支出（净支出 <strong>¥8,960.00</strong>）；零钱提现等中性交易 <strong>¥0.00</strong> 属内部流转，不计收入。</li><li><strong>支付宝口径</strong>：原始支出（明细）<strong>¥25,468.00</strong>，退款 <strong>¥89.00</strong> 冲减后净支出 <strong>¥25,379.00</strong>；不计收支 <strong>¥6,349.00</strong> 中，还款失败 <strong>¥260.00</strong> 完全不计；成功花呗还款 <strong>12 笔、¥6,000.00</strong> 属内部流转，不计支出；交易关闭与对应退款不双重冲减。</li><li><strong>银行口径</strong>：本次未纳入银行流水，报告仅覆盖平台侧数据。</li><li><strong>分类口径</strong>：按交易对方与商品说明进行语义分类，不直接沿用平台分类；每条交易全额归主分类，不做无依据拆分；无法判定的归入「其他支出 / 待分类」。</li><li><strong>匹配与去重</strong>：银行↔平台匹配采用「金额相等 + 时间窗口 + 对方/摘要」综合判断，同一笔只保留明细更全的平台侧；内部配对与未匹配项详见第五节。</li><li><strong>隐私</strong>：姓名脱敏为「用**」，银行卡号仅保留后四位；不展示完整卡号、账号、密码与邮箱；原始账单文件保留不动。</li><li><strong>声明</strong>：本报告为个人收支复盘，不构成投资、税务或信贷建议。</li></ol>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>局限与待改进</h3><span class="card-sub">阅读结论时请同时考虑</span></div>
+      <ul class="limit-list"><li>覆盖范围限于已提供的三源账单；现金、其他银行卡及未绑定平台的第三方支付未纳入。</li><li>平台交易时间与银行记账时间可能存在跨日或跨期差异，月度归属以各源原始时间为准。</li><li>分类依赖交易对方与商品说明，少量语义模糊的交易可能归入「其他支出 / 待分类」。</li><li>预算建议为基于本报告实际数据的测算，未考虑下一年度收入变化、价格波动与大额计划性支出。</li><li>报销回款与科研劳务可能具有跨期或专项性质，不等同于稳定可支配收入。</li><li>银行净变动与外部净结余之间的差异受平台钱包余额、花呗额度、现金存取与跨期结算影响；摘要未提供期初/期末余额时无法逐分闭环。</li></ul>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>数据一致性校验</h3><span class="card-sub">渲染器自动复算 · 金额容差 0.01 元 / 占比与储蓄率容差 0.5 个百分点</span></div>
+      <div class="table-wrap"><table class="t-wide">
+<thead><tr>
+<th>校验项</th>
+<th>计算口径</th>
+<th class="num">报告值</th>
+<th class="num">对照值</th>
+<th class="num">差额</th>
+<th>结果</th>
+</tr></thead><tbody>
+<tr><td>净结余 = 外部收入 − 外部支出</td><td class="muted">external_income − external_expense vs headline.net_surplus</td><td class="num">44,447.00</td><td class="num">44,447.00</td><td class="num">0.00</td><td><span class="pill pill-ok">通过</span></td></tr>
+<tr><td>月度收入合计 = 外部收入</td><td class="muted">Σ monthly[].income vs headline.external_income</td><td class="num">78,786.00</td><td class="num">78,786.00</td><td class="num">0.00</td><td><span class="pill pill-ok">通过</span></td></tr>
+<tr><td>月度支出合计 = 外部支出</td><td class="muted">Σ monthly[].expense vs headline.external_expense</td><td class="num">34,339.00</td><td class="num">34,339.00</td><td class="num">0.00</td><td><span class="pill pill-ok">通过</span></td></tr>
+<tr><td>月度净额合计 = 净结余</td><td class="muted">Σ monthly[].net vs headline.net_surplus</td><td class="num">44,447.00</td><td class="num">44,447.00</td><td class="num">0.00</td><td><span class="pill pill-ok">通过</span></td></tr>
+<tr><td>收入分类合计 = 外部收入</td><td class="muted">Σ income_categories[].amount vs headline.external_income</td><td class="num">78,786.00</td><td class="num">78,786.00</td><td class="num">0.00</td><td><span class="pill pill-ok">通过</span></td></tr>
+<tr><td>收入分类占比合计 = 100%</td><td class="muted">Σ income_categories[].share × 100</td><td class="num">100.0%</td><td class="num">100.0%</td><td class="num">0.0%</td><td><span class="pill pill-ok">通过</span></td></tr>
+<tr><td>支出分类合计 = 外部支出</td><td class="muted">Σ expense_categories[].amount vs headline.external_expense</td><td class="num">34,339.00</td><td class="num">34,339.00</td><td class="num">0.00</td><td><span class="pill pill-ok">通过</span></td></tr>
+<tr><td>支出分类占比合计 = 100%</td><td class="muted">Σ expense_categories[].share × 100</td><td class="num">100.0%</td><td class="num">100.0%</td><td class="num">-0.0%</td><td><span class="pill pill-ok">通过</span></td></tr>
+<tr><td>储蓄率 = 净结余 ÷ 外部收入</td><td class="muted">headline.savings_rate（归一化）vs 重算值</td><td class="num">56.4%</td><td class="num">56.4%</td><td class="num">-0.0%</td><td><span class="pill pill-ok">通过</span></td></tr>
+<tr><td>来源拆解收入合计 = 外部收入</td><td class="muted">Σ sources[].cleaned_inflow vs headline.external_income</td><td class="num">78,786.00</td><td class="num">78,786.00</td><td class="num">0.00</td><td><span class="pill pill-ok">通过</span></td></tr>
+<tr><td>来源拆解支出合计 = 外部支出</td><td class="muted">Σ sources[].cleaned_outflow vs headline.external_expense</td><td class="num">34,339.00</td><td class="num">34,339.00</td><td class="num">0.00</td><td><span class="pill pill-ok">通过</span></td></tr>
+<tr><td>银行净变动 = 贷方 − 借方</td><td class="muted">reconciliation.bank_credit − bank_debit vs headline.bank_net_change</td><td class="num">0.00</td><td class="num">0.00</td><td class="num">0.00</td><td><span class="pill pill-ok">通过</span></td></tr>
+</tbody>
+</table></div><p class="note-line"><strong>自检结论：未发现差异。</strong> 可校验项 12 项全部通过，另有 0 项因数据缺失跳过。</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>复现方式与隐私说明</h3></div>
+      <p class="card-sub">本报告由渲染器读取 <code>summary.json</code> 自动生成，未手工改写任何数字。重跑命令：</p>
+      <code class="repro">python3 &#x27;D:\AIWorkSpace\DSH-Finance\finance-agent-public\skills\income-expense-analyst\assets\render_report.py&#x27; --summary &#x27;_finance_tmp\demo_final\analysis\summary.json&#x27; --out-dir &#x27;_finance_tmp\demo_final\report&#x27; --basename &#x27;收支分析报告_2025&#x27;</code>
+      <p class="note-line">隐私说明：姓名脱敏为「用**」；报告不含完整卡号、账号、密码或邮箱；原始账单文件未改动。本报告为个人收支复盘，不构成投资、税务或信贷建议。</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p class="footer-brand">2025 年收支分析报告 · 统计区间 2025-01-01 至 2025-12-28 · 生成于 2026-12-22 15:14 · 数据源 summary.json（2 个来源）</p>
+  <p class="footer-sub">金额单位：人民币元 · 金额四舍五入到分，个别合计可能存在尾差 · 本报告不构成投资、税务或信贷建议。</p>
+  <p class="footer-sub"><a href="#top">↑ 回到顶部</a></p>
+</footer>
+</body>
+</html>

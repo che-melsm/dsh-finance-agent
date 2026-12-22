@@ -1,0 +1,803 @@
+{
+  "meta": {
+    "generated_at": "2026-12-22T15:14:04",
+    "period": {
+      "start": "2025-01-01",
+      "end": "2025-12-28",
+      "bank_end": "2025-12-28"
+    },
+    "profile": {
+      "name": "用户",
+      "bank_card": ""
+    },
+    "sources": [
+      {
+        "id": "wechat",
+        "name": "微信支付",
+        "file": "wechat_mock.xlsx",
+        "records": 93,
+        "inflow": 24295.0,
+        "outflow": 9089.0,
+        "neutral": 0.0,
+        "refunds": 129.0,
+        "net_expense": 8960.0,
+        "notes": "退款冲减支出、不计收入；零钱提现属内部流转；原始收入中的退款行已剔除。",
+        "cleaned_inflow": 24166.0,
+        "cleaned_outflow": 8960.0
+      },
+      {
+        "id": "alipay",
+        "name": "支付宝",
+        "file": "alipay_mock.csv",
+        "records": 70,
+        "outflow_raw": 25468.0,
+        "refunds": 89.0,
+        "outflow_net": 25379.0,
+        "not_counted": 6349.0,
+        "failed_repayments": 260.0,
+        "not_counted_success_repayment": 6000.0,
+        "notes": "退款冲减支出；交易关闭不计；还款失败完全剔除；成功花呗还款属内部流转。",
+        "cleaned_inflow": 54620.0,
+        "cleaned_outflow": 25379.0
+      }
+    ],
+    "special_cases": []
+  },
+  "headline": {
+    "external_income": 78786.0,
+    "external_expense": 34339.0,
+    "net_surplus": 44447.0,
+    "savings_rate": 56.41,
+    "family_support": 24066.0,
+    "research_income": 54000.0,
+    "reimbursement": 620.0,
+    "refund_total": 218.0,
+    "internal_transfer_total": 6000.0,
+    "withdrawal_fee": 0.0,
+    "bank_net_change": 0.0,
+    "record_count": 150,
+    "income_row_count": 27,
+    "expense_row_count": 121,
+    "refund_row_count": 2,
+    "deduped_bank_rows": 0,
+    "disposable_income": 78166.0,
+    "disposable_surplus": 43827.0,
+    "disposable_note": "可支配口径 = 外部收入 − 报销回款；这是报告中的参考口径。",
+    "biggest_finding": "最大支出类别：住房/水电/洗衣",
+    "biggest_finding_detail": "住房/水电/洗衣 支出 21,600.00 元，占外部支出 62.9%。"
+  },
+  "income_breakdown": [
+    {
+      "group": "家庭支持",
+      "amount": 24066.0,
+      "count": 13,
+      "share": 30.55,
+      "items": [
+        {
+          "name": "亲属转账/红包",
+          "amount": 24066.0,
+          "count": 13
+        }
+      ]
+    },
+    {
+      "group": "科研劳务/补助",
+      "amount": 54000.0,
+      "count": 12,
+      "share": 68.54,
+      "items": []
+    },
+    {
+      "group": "报销回款",
+      "amount": 620.0,
+      "count": 1,
+      "share": 0.79,
+      "items": []
+    },
+    {
+      "group": "同学/朋友转账/AA",
+      "amount": 100.0,
+      "count": 1,
+      "share": 0.13,
+      "items": []
+    }
+  ],
+  "monthly": [
+    {
+      "month": "2025-01",
+      "income": 6500.0,
+      "expense": 2312.5,
+      "net": 4187.5,
+      "family_support": 2000.0,
+      "research": 4500.0,
+      "reimbursement": 0.0
+    },
+    {
+      "month": "2025-02",
+      "income": 6500.0,
+      "expense": 2278.5,
+      "net": 4221.5,
+      "family_support": 2000.0,
+      "research": 4500.0,
+      "reimbursement": 0.0
+    },
+    {
+      "month": "2025-03",
+      "income": 6500.0,
+      "expense": 2184.5,
+      "net": 4315.5,
+      "family_support": 2000.0,
+      "research": 4500.0,
+      "reimbursement": 0.0
+    },
+    {
+      "month": "2025-04",
+      "income": 6500.0,
+      "expense": 3052.5,
+      "net": 3447.5,
+      "family_support": 2000.0,
+      "research": 4500.0,
+      "reimbursement": 0.0
+    },
+    {
+      "month": "2025-05",
+      "income": 6500.0,
+      "expense": 2200.5,
+      "net": 4299.5,
+      "family_support": 2000.0,
+      "research": 4500.0,
+      "reimbursement": 0.0
+    },
+    {
+      "month": "2025-06",
+      "income": 6500.0,
+      "expense": 7183.5,
+      "net": -683.5,
+      "family_support": 2000.0,
+      "research": 4500.0,
+      "reimbursement": 0.0
+    },
+    {
+      "month": "2025-07",
+      "income": 6500.0,
+      "expense": 2452.5,
+      "net": 4047.5,
+      "family_support": 2000.0,
+      "research": 4500.0,
+      "reimbursement": 0.0
+    },
+    {
+      "month": "2025-08",
+      "income": 6600.0,
+      "expense": 2200.5,
+      "net": 4399.5,
+      "family_support": 2000.0,
+      "research": 4500.0,
+      "reimbursement": 0.0
+    },
+    {
+      "month": "2025-09",
+      "income": 6566.0,
+      "expense": 2262.5,
+      "net": 4303.5,
+      "family_support": 2066.0,
+      "research": 4500.0,
+      "reimbursement": 0.0
+    },
+    {
+      "month": "2025-10",
+      "income": 6500.0,
+      "expense": 2860.5,
+      "net": 3639.5,
+      "family_support": 2000.0,
+      "research": 4500.0,
+      "reimbursement": 0.0
+    },
+    {
+      "month": "2025-11",
+      "income": 6500.0,
+      "expense": 2998.5,
+      "net": 3501.5,
+      "family_support": 2000.0,
+      "research": 4500.0,
+      "reimbursement": 0.0
+    },
+    {
+      "month": "2025-12",
+      "income": 7120.0,
+      "expense": 2352.5,
+      "net": 4767.5,
+      "family_support": 2000.0,
+      "research": 4500.0,
+      "reimbursement": 620.0
+    }
+  ],
+  "income_categories": [
+    {
+      "category": "科研劳务/补助",
+      "amount": 54000.0,
+      "count": 12,
+      "share": 68.54,
+      "subcategories": [
+        {
+          "name": "劳务/补贴",
+          "amount": 54000.0,
+          "count": 12
+        }
+      ]
+    },
+    {
+      "category": "家庭支持",
+      "amount": 24066.0,
+      "count": 13,
+      "share": 30.55,
+      "subcategories": [
+        {
+          "name": "亲属转账/红包",
+          "amount": 24066.0,
+          "count": 13
+        }
+      ]
+    },
+    {
+      "category": "报销回款",
+      "amount": 620.0,
+      "count": 1,
+      "share": 0.79,
+      "subcategories": [
+        {
+          "name": "报销回款",
+          "amount": 620.0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "category": "同学/朋友转账/AA",
+      "amount": 100.0,
+      "count": 1,
+      "share": 0.13,
+      "subcategories": [
+        {
+          "name": "朋友转账",
+          "amount": 100.0,
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "expense_categories": [
+    {
+      "category": "住房/水电/洗衣",
+      "amount": 21600.0,
+      "count": 12,
+      "share": 62.9,
+      "subcategories": [
+        {
+          "name": "水电/物业/洗衣",
+          "amount": 21600.0,
+          "count": 12
+        }
+      ]
+    },
+    {
+      "category": "数码电器",
+      "amount": 4999.0,
+      "count": 2,
+      "share": 14.56,
+      "subcategories": [
+        {
+          "name": "数码/家电",
+          "amount": 4999.0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "category": "日用百货",
+      "amount": 2094.0,
+      "count": 25,
+      "share": 6.1,
+      "subcategories": [
+        {
+          "name": "超市/电商",
+          "amount": 2094.0,
+          "count": 25
+        }
+      ]
+    },
+    {
+      "category": "餐饮",
+      "amount": 1916.0,
+      "count": 38,
+      "share": 5.58,
+      "subcategories": [
+        {
+          "name": "正餐/外卖/小吃",
+          "amount": 1580.0,
+          "count": 26
+        },
+        {
+          "name": "食堂/校内餐饮",
+          "amount": 336.0,
+          "count": 12
+        }
+      ]
+    },
+    {
+      "category": "医疗健康",
+      "amount": 860.0,
+      "count": 3,
+      "share": 2.5,
+      "subcategories": [
+        {
+          "name": "医院/药品/诊疗",
+          "amount": 860.0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "category": "酒店旅游",
+      "amount": 860.0,
+      "count": 1,
+      "share": 2.5,
+      "subcategories": [
+        {
+          "name": "酒店/旅行/景区",
+          "amount": 860.0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "category": "服饰美妆",
+      "amount": 798.0,
+      "count": 2,
+      "share": 2.32,
+      "subcategories": [
+        {
+          "name": "服饰/美护",
+          "amount": 798.0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "category": "通讯网络",
+      "amount": 708.0,
+      "count": 12,
+      "share": 2.06,
+      "subcategories": [
+        {
+          "name": "话费/网络",
+          "amount": 708.0,
+          "count": 12
+        }
+      ]
+    },
+    {
+      "category": "文化娱乐/订阅",
+      "amount": 300.0,
+      "count": 12,
+      "share": 0.87,
+      "subcategories": [
+        {
+          "name": "会员/订阅/软件服务",
+          "amount": 300.0,
+          "count": 12
+        }
+      ]
+    },
+    {
+      "category": "学习/教育",
+      "amount": 156.0,
+      "count": 2,
+      "share": 0.45,
+      "subcategories": [
+        {
+          "name": "图书/课程/考试",
+          "amount": 156.0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "category": "交通出行",
+      "amount": 48.0,
+      "count": 12,
+      "share": 0.14,
+      "subcategories": [
+        {
+          "name": "交通出行",
+          "amount": 48.0,
+          "count": 12
+        }
+      ]
+    }
+  ],
+  "top_merchants": [
+    {
+      "name": "示例公寓",
+      "amount": 21600.0,
+      "count": 12,
+      "category": "住房/水电/洗衣"
+    },
+    {
+      "name": "示例数码城",
+      "amount": 4999.0,
+      "count": 1,
+      "category": "数码电器"
+    },
+    {
+      "name": "示例餐厅",
+      "amount": 1196.0,
+      "count": 13,
+      "category": "餐饮"
+    },
+    {
+      "name": "示例百货",
+      "amount": 1056.0,
+      "count": 12,
+      "category": "日用百货"
+    },
+    {
+      "name": "示例超市",
+      "amount": 1038.0,
+      "count": 12,
+      "category": "日用百货"
+    },
+    {
+      "name": "示例酒店",
+      "amount": 860.0,
+      "count": 1,
+      "category": "酒店旅游"
+    },
+    {
+      "name": "示例服饰店",
+      "amount": 798.0,
+      "count": 2,
+      "category": "服饰美妆"
+    },
+    {
+      "name": "示例通信运营商",
+      "amount": 708.0,
+      "count": 12,
+      "category": "通讯网络"
+    },
+    {
+      "name": "示例医院",
+      "amount": 600.0,
+      "count": 2,
+      "category": "医疗健康"
+    },
+    {
+      "name": "示例食堂",
+      "amount": 336.0,
+      "count": 12,
+      "category": "餐饮"
+    },
+    {
+      "name": "示例视频会员",
+      "amount": 300.0,
+      "count": 12,
+      "category": "文化娱乐/订阅"
+    },
+    {
+      "name": "示例口腔诊所",
+      "amount": 260.0,
+      "count": 1,
+      "category": "医疗健康"
+    },
+    {
+      "name": "示例咖啡店",
+      "amount": 216.0,
+      "count": 12,
+      "category": "餐饮"
+    },
+    {
+      "name": "示例蛋糕店",
+      "amount": 168.0,
+      "count": 1,
+      "category": "餐饮"
+    },
+    {
+      "name": "示例书店",
+      "amount": 156.0,
+      "count": 2,
+      "category": "学习/教育"
+    },
+    {
+      "name": "示例地铁",
+      "amount": 48.0,
+      "count": 12,
+      "category": "交通出行"
+    }
+  ],
+  "campus_vs_offcampus": {
+    "campus": {
+      "amount": 336.0,
+      "count": 12
+    },
+    "offcampus": {
+      "amount": 34003.0,
+      "count": 109
+    },
+    "note": "校园内消费含食堂/校内餐饮、平台缴费、校园网费、校内打印/考试等；按交易对方与商品说明识别。"
+  },
+  "large_expenses": [
+    {
+      "date": "2025-06-18",
+      "name": "示例数码城",
+      "amount": 4999.0,
+      "category": "数码电器",
+      "note": "笔记本电脑"
+    },
+    {
+      "date": "2025-01-01",
+      "name": "示例公寓",
+      "amount": 1800.0,
+      "category": "住房/水电/洗衣",
+      "note": "房租"
+    },
+    {
+      "date": "2025-02-01",
+      "name": "示例公寓",
+      "amount": 1800.0,
+      "category": "住房/水电/洗衣",
+      "note": "房租"
+    },
+    {
+      "date": "2025-03-01",
+      "name": "示例公寓",
+      "amount": 1800.0,
+      "category": "住房/水电/洗衣",
+      "note": "房租"
+    },
+    {
+      "date": "2025-04-01",
+      "name": "示例公寓",
+      "amount": 1800.0,
+      "category": "住房/水电/洗衣",
+      "note": "房租"
+    },
+    {
+      "date": "2025-05-01",
+      "name": "示例公寓",
+      "amount": 1800.0,
+      "category": "住房/水电/洗衣",
+      "note": "房租"
+    },
+    {
+      "date": "2025-06-01",
+      "name": "示例公寓",
+      "amount": 1800.0,
+      "category": "住房/水电/洗衣",
+      "note": "房租"
+    },
+    {
+      "date": "2025-07-01",
+      "name": "示例公寓",
+      "amount": 1800.0,
+      "category": "住房/水电/洗衣",
+      "note": "房租"
+    },
+    {
+      "date": "2025-08-01",
+      "name": "示例公寓",
+      "amount": 1800.0,
+      "category": "住房/水电/洗衣",
+      "note": "房租"
+    },
+    {
+      "date": "2025-09-01",
+      "name": "示例公寓",
+      "amount": 1800.0,
+      "category": "住房/水电/洗衣",
+      "note": "房租"
+    },
+    {
+      "date": "2025-10-01",
+      "name": "示例公寓",
+      "amount": 1800.0,
+      "category": "住房/水电/洗衣",
+      "note": "房租"
+    },
+    {
+      "date": "2025-11-01",
+      "name": "示例公寓",
+      "amount": 1800.0,
+      "category": "住房/水电/洗衣",
+      "note": "房租"
+    },
+    {
+      "date": "2025-12-01",
+      "name": "示例公寓",
+      "amount": 1800.0,
+      "category": "住房/水电/洗衣",
+      "note": "房租"
+    },
+    {
+      "date": "2025-04-20",
+      "name": "示例酒店",
+      "amount": 860.0,
+      "category": "酒店旅游",
+      "note": "住宿两晚"
+    },
+    {
+      "date": "2025-10-12",
+      "name": "示例医院",
+      "amount": 480.0,
+      "category": "医疗健康",
+      "note": "体检"
+    },
+    {
+      "date": "2025-11-11",
+      "name": "示例服饰店",
+      "amount": 399.0,
+      "category": "服饰美妆",
+      "note": "冬季外套"
+    },
+    {
+      "date": "2025-11-22",
+      "name": "示例服饰店",
+      "amount": 399.0,
+      "category": "服饰美妆",
+      "note": "外套"
+    }
+  ],
+  "subscriptions": [
+    {
+      "name": "视频会员",
+      "amount": 300.0,
+      "count": 12,
+      "note": "按商户/商品关键词识别；含连续包月/包年/按量服务，具体以账单为准"
+    }
+  ],
+  "internal_flows": {
+    "wechat_withdrawal": {
+      "count": 0,
+      "gross": 0.0,
+      "net": 0.0,
+      "fee": 0.0
+    },
+    "alipay_huabei_repayment": {
+      "count": 12,
+      "amount": 6000.0
+    },
+    "bank_duplicate_payments": {
+      "count": 0,
+      "amount": 0.0
+    },
+    "cash": {
+      "withdraw": 0.0,
+      "deposit": 0.0
+    },
+    "platform_refund_duplicate": {
+      "count": 0,
+      "amount": 0.0
+    }
+  },
+  "reconciliation": {
+    "bank_rows": 0,
+    "bank_debit": 0.0,
+    "bank_credit": 0.0,
+    "bank_net_change": 0.0,
+    "matched_bank_to_alipay": {
+      "count": 0,
+      "amount": 0.0,
+      "note": "按相同金额与时间窗口匹配的银行/平台重复支付。"
+    },
+    "matched_bank_to_wechat": {
+      "count": 0,
+      "amount": 0.0
+    },
+    "unmatched_bank": [],
+    "unmatched_platform_card_payments": {
+      "count": 0,
+      "amount": 0.0,
+      "note": "平台侧显示为银行卡支付，但银行流水未找到唯一匹配项。"
+    },
+    "balance_check": {
+      "ok": true,
+      "detail": "银行流水 0 行；余额连续性未通过 0 行。"
+    },
+    "external_net": 44447.0,
+    "bank_external_net": 6000.0,
+    "bank_unique_gross": 0.0,
+    "bank_unique_net": 0.0,
+    "bank_refunds": 0.0,
+    "platform_refund_duplicate": {
+      "count": 0,
+      "amount": 0.0
+    },
+    "internal_net": -6000.0,
+    "observed_change": 0.0,
+    "residual": 44447.0,
+    "wechat_wallet_net": 0.0,
+    "cash_net": 0.0,
+    "internal_bridge": {
+      "wechat_withdrawal": {
+        "count": 0,
+        "gross": 0.0,
+        "net": 0.0,
+        "fee": 0.0
+      },
+      "alipay_huabei_repayment": {
+        "count": 12,
+        "amount": 6000.0
+      },
+      "bank_duplicate_payments": {
+        "count": 0,
+        "amount": 0.0
+      },
+      "cash": {
+        "withdraw": 0.0,
+        "deposit": 0.0
+      }
+    },
+    "partial_matches": [],
+    "balance_mismatches": 0,
+    "sensitivity": {
+      "old_caliber_external_expense": 34339.0,
+      "old_caliber_net_surplus": 44447.0,
+      "note": "未计算替代口径。"
+    }
+  },
+  "balance_bridge": {
+    "external_net": 44447.0,
+    "bank_external_net": 6000.0,
+    "non_bank_external_net": 38447.0,
+    "internal_net": -6000.0,
+    "bank_net_change": 0.0,
+    "wechat_wallet_net": 0.0,
+    "cash_net": 0.0,
+    "observed_change": 0.0,
+    "residual": 44447.0,
+    "note": "外部净额 = 银行侧外部净额 + 非银行渠道外部净额；银行净变动 = 银行侧外部净额 + 内部净额。"
+  },
+  "quality": [
+    {
+      "issue": "未包含银行流水",
+      "impact": "当前报告仅统计微信支付与支付宝账单。",
+      "handling": "如需完整统计，提供银行流水 PDF 或 --bank-json。"
+    },
+    {
+      "issue": "平台原始分类与统一分类不同",
+      "impact": "部分类别由关键词与商品说明推断。",
+      "handling": "transactions.csv 同时保留 raw_category 与最终分类，可在人工复核后调整。"
+    },
+    {
+      "issue": "内部流转与退款",
+      "impact": "平台汇总口径可能与净收支不同。",
+      "handling": "退款冲减原支出；提现、还款、取现、存现列为内部流转，不计入外部收入/支出。"
+    }
+  ],
+  "insights": [
+    {
+      "title": "住房/水电/洗衣 是当前最大支出类别",
+      "detail": "金额 21,600.00 元，占外部支出 62.9%。",
+      "evidence": "expense_categories[0]"
+    },
+    {
+      "title": "最高支出月份",
+      "detail": "2025-06 支出 7,183.50 元。",
+      "evidence": "monthly"
+    },
+    {
+      "title": "识别到周期性/订阅类支出",
+      "detail": "共 1 类，合计 300.00 元；主要包括 视频会员。",
+      "evidence": "subscriptions"
+    },
+    {
+      "title": "退款已冲减支出",
+      "detail": "退款合计 218.00 元；退款行按原交易月份与分类冲减。",
+      "evidence": "refund_total"
+    }
+  ],
+  "sensitivity": {
+    "old_caliber_external_expense": 34339.0,
+    "old_caliber_net_surplus": 44447.0,
+    "note": "未计算替代口径。"
+  }
+}
