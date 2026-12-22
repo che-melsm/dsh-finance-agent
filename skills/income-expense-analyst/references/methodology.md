@@ -37,11 +37,11 @@
 
 - 各来源记录数与清洗后纳入行数一致，差异需能由退款、关闭、失败交易或内部流转解释。
 - 外部收入 − 外部支出 = 净结余；月度和分类合计与外部分类汇总一致（容差 0.01 元）。
-- 银行流水余额连续性检查：后一行余额应等于前一行余额减前一行金额；不连续的差异记录但不修改原数据。
+- 银行流水余额连续性检查：提供银行流水时，后一行余额应等于前一行余额减前一行金额；不连续的差异记录但不修改原数据，校验结果写入 `reconciliation.balance_check`（`status` 为 `passed` / `failed`，并保留布尔 `ok`）。未提供银行流水或银行记录为 0 时不执行该检查：`status` 为 `not_applicable`、`ok` 为 `null`，详情说明未提供银行流水、银行对账未执行，报告以中性状态呈现，不视为通过。
 - `summary.json` 是报告渲染的唯一数据源；`ledger.xlsx`、`transactions.csv` 与报告数字应一致。
 
 ## 6. summary.json 结构
 
-顶层字段包括：`meta`、`headline`、`income_breakdown`、`monthly`、`income_categories`、`expense_categories`、`top_merchants`、`campus_vs_offcampus`、`large_expenses`、`subscriptions`、`internal_flows`、`reconciliation`、`balance_bridge`、`quality`、`insights`。
+顶层字段包括：`meta`、`headline`、`income_breakdown`、`monthly`、`income_categories`、`expense_categories`、`top_merchants`、`campus_vs_offcampus`、`large_expenses`、`subscriptions`、`internal_flows`、`reconciliation`、`balance_bridge`、`quality`、`insights`。`meta.is_mock` 为布尔值：分析器仅在显式 `--demo` 时写入 `true`，用于让报告显示合成示例横幅；真实账单应保持 `false`。
 
 报告渲染器读取这些字段并自动生成 HTML/Markdown。金额字段为两位小数的数值；比值/百分比为数值或小数。

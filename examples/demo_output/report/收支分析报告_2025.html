@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="description" content="个人年度收支分析报告：收入结构、支出结构、三源对账、关键洞察与预算建议。">
+<meta name="description" content="个人年度收支分析报告：收入结构、支出结构、对账与数据质量、关键洞察与预算建议。">
 <title>2025 年收支分析报告</title>
 <style>
 /* ==========================================================================
@@ -230,6 +230,8 @@ th.num{text-align:right}
 .recon-card.bad .recon-icon{background:var(--danger)}
 .recon-card.unknown{border-color:#efd9ae;background:linear-gradient(135deg,#fefaf1,#fdf6e6)}
 .recon-card.unknown .recon-icon{background:var(--warn)}
+.recon-card.neutral{border-color:#d8d5ce;background:linear-gradient(135deg,#fbfaf7,#f4f1ea)}
+.recon-card.neutral .recon-icon{background:var(--muted)}
 .recon-label{font-family:var(--font-serif);font-size:1.12rem;font-weight:700;line-height:1.45;color:#17232d;margin:1px 0 3px}
 .recon-detail{color:var(--ink-2);font-size:.88rem;line-height:1.72;margin:0;overflow-wrap:anywhere}
 .recon-meta{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:8px}
@@ -362,13 +364,13 @@ th.num{text-align:right}
 </style>
 </head>
 <body id="top">
-
+<div class="mock-banner" role="alert"><span>MOCK 示例数据</span>全部交易为虚构合成数据，仅用于功能演示，不代表真实账单结论</div>
 <header class="cover">
   <div class="cover-inner">
     <div class="eyebrow">个人财务复盘 · 双源账单合并</div>
     <h1>2025 年收支分析报告</h1>
-    <p class="subtitle">从原始账单到可执行预算：收入结构、支出结构、三源对账与关键洞察。</p>
-    <ul class="cover-meta"><li class="meta-item"><span class="meta-k">统计区间</span><span class="meta-v">2025-01-01 至 2025-12-28</span></li><li class="meta-item"><span class="meta-k">账户</span><span class="meta-v">用**</span></li><li class="meta-item"><span class="meta-k">生成时间</span><span class="meta-v">2026-12-22 15:14</span></li><li class="meta-item"><span class="meta-k">数据来源</span><span class="meta-v">微信支付、支付宝（2 个来源）</span></li></ul>
+    <p class="subtitle">从原始账单到可执行预算：收入结构、支出结构、平台账单核对与关键洞察。</p>
+    <ul class="cover-meta"><li class="meta-item"><span class="meta-k">统计区间</span><span class="meta-v">2025-01-01 至 2025-12-28</span></li><li class="meta-item"><span class="meta-k">账户</span><span class="meta-v">用户</span></li><li class="meta-item"><span class="meta-k">生成时间</span><span class="meta-v">2026-12-22 22:25</span></li><li class="meta-item"><span class="meta-k">数据来源</span><span class="meta-v">微信支付、支付宝（2 个来源）</span></li></ul>
   </div>
 </header>
 
@@ -378,7 +380,7 @@ th.num{text-align:right}
     <a href="#sources"><b>02</b>数据来源与可信度</a>
     <a href="#income"><b>03</b>收入结构与月度趋势</a>
     <a href="#expense"><b>04</b>支出结构与 Top 商家</a>
-    <a href="#recon"><b>05</b>三源对账与去重</a>
+    <a href="#recon"><b>05</b>平台账单核对与去重</a>
     <a href="#insights"><b>06</b>关键洞察与 2026 预算建议</a>
     <a href="#appendix"><b>07</b>口径与局限</a>
   </div>
@@ -398,7 +400,7 @@ th.num{text-align:right}
     </div>
     <div class="kpi-grid"><article class="kpi kpi-income"><div class="kpi-label">外部收入<span class="kpi-tag">已剔除退款与内部流转</span></div><div class="kpi-value">¥78,786.00</div><div class="kpi-sub">月均 ¥6,565.50 · 家庭支持占 30.5% · 可支配收入 ¥78,166.00</div></article><article class="kpi kpi-expense"><div class="kpi-label">外部支出<span class="kpi-tag">已冲减退款</span></div><div class="kpi-value">¥34,339.00</div><div class="kpi-sub">月均 ¥2,861.58 · 退款冲减 ¥218.00</div></article><article class="kpi kpi-net"><div class="kpi-label">净结余<span class="kpi-tag">外部收入 − 外部支出</span></div><div class="kpi-value">¥44,447.00</div><div class="kpi-sub">收入 − 支出；结余约相当于 15.53 个月支出</div></article><article class="kpi kpi-savings"><div class="kpi-label">储蓄率<span class="kpi-tag">净结余 ÷ 外部收入</span></div><div class="kpi-value">56.4%</div><div class="kpi-sub">每 100 元收入结余约 56.41 元</div></article></div>
     <div class="finding"><div class="finding-label">最大发现</div><h3>最大支出类别：住房/水电/洗衣</h3><p class="finding-detail">住房/水电/洗衣 支出 21,600.00 元，占外部支出 62.9%。</p><span class="evidence">数据依据：headline.biggest_finding</span></div>
-    <ul class="summary-list"><li>全年外部收入 <strong>¥78,786.00</strong>、外部支出 <strong>¥34,339.00</strong>，净结余 <strong>¥44,447.00</strong>，储蓄率 <strong>56.4%</strong>。</li><li>支出主要集中在「<strong>住房/水电/洗衣</strong>」（<strong>¥21,600.00</strong>，占 <strong>62.9%</strong>）与「<strong>数码电器</strong>」（<strong>¥4,999.00</strong>，占 <strong>14.6%</strong>）；前两类合计 <strong>¥26,599.00</strong>（<strong>77.5%</strong>）。最大单一商家为「<strong>示例公寓</strong>」，累计 <strong>¥21,600.00</strong>（占外部支出 <strong>62.9%</strong>）。</li><li>收入端家庭支持占 <strong>30.6%</strong>；科研劳务 <strong>¥54,000.00</strong> 与报销回款 <strong>¥620.00</strong> 合计 <strong>¥54,620.00</strong>（占收入 <strong>69.3%</strong>），属劳务/垫付返还性质，不宜全部当作可支配收入。退款 <strong>¥218.00</strong> 已冲减支出、内部流转 <strong>¥6,000.00</strong> 不计入收支；三源闭环校验通过。</li></ul>
+    <ul class="summary-list"><li>全年外部收入 <strong>¥78,786.00</strong>、外部支出 <strong>¥34,339.00</strong>，净结余 <strong>¥44,447.00</strong>，储蓄率 <strong>56.4%</strong>。</li><li>支出主要集中在「<strong>住房/水电/洗衣</strong>」（<strong>¥21,600.00</strong>，占 <strong>62.9%</strong>）与「<strong>数码电器</strong>」（<strong>¥4,999.00</strong>，占 <strong>14.6%</strong>）；前两类合计 <strong>¥26,599.00</strong>（<strong>77.5%</strong>）。最大单一商家为「<strong>示例公寓</strong>」，累计 <strong>¥21,600.00</strong>（占外部支出 <strong>62.9%</strong>）。</li><li>收入端家庭支持占 <strong>30.6%</strong>；科研劳务 <strong>¥54,000.00</strong> 与报销回款 <strong>¥620.00</strong> 合计 <strong>¥54,620.00</strong>（占收入 <strong>69.3%</strong>），属劳务/垫付返还性质，不宜全部当作可支配收入。退款 <strong>¥218.00</strong> 已冲减支出、内部流转 <strong>¥6,000.00</strong> 不计入收支；未提供银行流水，银行对账未执行。</li></ul>
     <div class="card">
       <div class="card-head"><h3>关键指标一览</h3><span class="card-sub">金额单位：元 · 数据来自 summary.json 的 headline 与来源字段</span></div>
       <div class="table-wrap"><table class="t-mid">
@@ -433,7 +435,7 @@ th.num{text-align:right}
       <span class="section-no">02</span>
       <div>
         <h2>数据来源与可信度</h2>
-        <p class="section-lead">三份原始账单的规模与覆盖范围、加密 PDF 的处理方式，以及从原始汇总到分析口径的调整过程。</p>
+        <p class="section-lead">本次报告实际纳入 2 个来源（微信支付、支付宝）的原始规模与覆盖范围，以及从原始汇总到分析口径的调整过程。</p>
       </div>
     </div>
     <p class="section-note">本次分析合并 <strong>2 个来源</strong>（微信支付、支付宝），共解析原始记录 <strong>163 笔</strong>；清洗后纳入总账的外部交易 <strong>150 笔</strong>（不含纯内部流转）。</p>
@@ -459,7 +461,7 @@ th.num{text-align:right}
 </table></div>
       <div class="formula"><span class="formula-row"><strong>外部收入</strong> = 微信支付 <b>¥24,166.00</b> + 支付宝 <b>¥54,620.00</b> = <b>¥78,786.00</b>（headline：<b>¥78,786.00</b>；<span class="pill pill-ok">一致</span>）</span><span class="formula-row"><strong>外部支出</strong> = 微信支付 <b>¥8,960.00</b> + 支付宝 <b>¥25,379.00</b> = <b>¥34,339.00</b>（headline：<b>¥34,339.00</b>；<span class="pill pill-ok">一致</span>）</span></div>
     </div>
-    <div class="callout callout-info"><p class="callout-title">加密 PDF 与隐私处理</p><p>本次分析未纳入银行流水（或用户选择跳过）；报告仅覆盖平台侧数据，银行侧对账结论以摘要披露为准。原始账单文件保留在工作目录，未做修改或删除。</p></div>
+    <div class="callout callout-info"><p class="callout-title">加密 PDF 与隐私处理</p><p>本次分析未纳入银行流水（或用户选择跳过）；报告仅覆盖已提供的平台账单，银行对账未执行，不形成银行侧余额结论。原始账单文件保留在工作目录，未做修改或删除。</p></div>
     <div class="card">
       <div class="card-head"><h3>数据质量与已知问题</h3><span class="card-sub">来自 quality 字段，未隐藏异常</span></div>
       <div class="table-wrap"><table class="t-wide">
@@ -468,7 +470,7 @@ th.num{text-align:right}
 <th>影响</th>
 <th>处理方式</th>
 </tr></thead><tbody>
-<tr><td>未包含银行流水</td><td>当前报告仅统计微信支付与支付宝账单。</td><td>如需完整统计，提供银行流水 PDF 或 --bank-json。</td></tr>
+<tr><td>未包含银行流水</td><td>未提供银行流水；银行对账（余额连续性校验）未执行，当前报告仅统计微信支付与支付宝账单。</td><td>如需银行侧核对，提供银行流水 PDF 或 --bank-json。</td></tr>
 <tr><td>平台原始分类与统一分类不同</td><td>部分类别由关键词与商品说明推断。</td><td>transactions.csv 同时保留 raw_category 与最终分类，可在人工复核后调整。</td></tr>
 <tr><td>内部流转与退款</td><td>平台汇总口径可能与净收支不同。</td><td>退款冲减原支出；提现、还款、取现、存现列为内部流转，不计入外部收入/支出。</td></tr>
 </tbody>
@@ -728,16 +730,16 @@ th.num{text-align:right}
 </table></div><p class="note-line">校园内消费含食堂/校内餐饮、平台缴费、校园网费、校内打印/考试等；按交易对方与商品说明识别。</p></div>
   </section>
 
-  <!-- 05 三源对账与去重 -->
+  <!-- 05 对账与去重 -->
   <section class="section" id="recon" data-tone="net">
     <div class="section-head">
       <span class="section-no">05</span>
       <div>
-        <h2>三源对账与去重</h2>
-        <p class="section-lead">银行是资金清算层，不是第三份可加总的账：内部流转、退款冲减与银行↔平台重复项如何处理，以及是否闭环。</p>
+        <h2>平台账单核对与去重</h2>
+        <p class="section-lead">本次未纳入银行流水：仅核对已提供的平台账单收支汇总、退款冲减与内部流转；银行对账未执行，不能据此判断银行余额是否连续。</p>
       </div>
     </div>
-    <div class="recon-card ok"><span class="recon-icon" aria-hidden="true">✓</span><div class="recon-body"><p class="recon-label">三源闭环校验通过</p><p class="recon-detail">银行流水 0 行；余额连续性未通过 0 行。</p><div class="recon-meta"><span class="recon-chip">银行净变动 <b>¥0.00</b></span><span class="recon-chip">未匹配银行 <b>0 行 / ¥0.00</b></span><span class="recon-chip">平台卡支付未匹配 <b>0 笔 / ¥0.00</b></span></div></div></div>
+    <div class="recon-card neutral"><span class="recon-icon" aria-hidden="true">—</span><div class="recon-body"><p class="recon-label">银行对账未执行（未提供银行流水）</p><p class="recon-detail">未提供银行流水；银行对账（余额连续性校验）未执行。</p></div></div>
     <div class="card">
       <div class="card-head"><h3>对账总览</h3><span class="card-sub">银行流水、匹配结果与未匹配项</span></div>
       <div class="table-wrap"><table class="t-wide">
@@ -747,15 +749,7 @@ th.num{text-align:right}
 <th class="num">金额（元）</th>
 <th>说明</th>
 </tr></thead><tbody>
-<tr><td>银行流水总行数</td><td class="num">0 行</td><td>—</td><td>原始银行流水行数</td></tr>
-<tr><td>银行借方合计</td><td>—</td><td class="num">0.00</td><td>原始借方（支出方向）</td></tr>
-<tr><td>银行贷方合计</td><td>—</td><td class="num">0.00</td><td>原始贷方（收入方向）</td></tr>
-<tr><td>银行 → 支付宝匹配</td><td class="num">0 笔</td><td class="num">0.00</td><td>同一笔卡支付保留支付宝侧明细</td></tr>
-<tr><td>银行 → 微信匹配</td><td class="num">0 笔</td><td class="num">0.00</td><td>同一笔卡支付保留微信侧明细</td></tr>
-<tr><td>未匹配银行流水</td><td class="num">0 行</td><td class="num">0.00</td><td>逐条见下表</td></tr>
-<tr><td>平台卡支付未匹配</td><td class="num">0 笔</td><td class="num">0.00</td><td>平台标记为银行卡支付但银行侧未匹配</td></tr>
-<tr><td>银行重复 / 内部流转剔除</td><td class="num">0 行</td><td>—</td><td>不与外部收支重复计算</td></tr>
-<tr><td>银行账面净变动</td><td>—</td><td class="num">0.00</td><td>贷方 − 借方；不等同于净结余</td></tr>
+<tr><td>银行流水对账</td><td>—</td><td>—</td><td>未提供银行流水；银行对账（余额连续性校验）未执行</td></tr>
 </tbody>
 </table></div>
     </div>
@@ -769,7 +763,7 @@ th.num{text-align:right}
 <th>说明</th>
 </tr></thead><tbody>
 <tr><td>微信零钱提现（零钱 → 银行卡）</td><td class="num">0 笔</td><td class="num">0.00</td><td>到账 0.00、手续费 0.00；内部流转，不计收入</td></tr>
-<tr><td>支付宝花呗还款</td><td class="num">12 笔</td><td class="num">6,000.00</td><td>与银行「支付宝-还款」对应；内部流转，不计支出</td></tr>
+<tr><td>支付宝花呗还款</td><td class="num">12 笔</td><td class="num">6,000.00</td><td>成功还款按内部流转处理，不计支出</td></tr>
 <tr><td>银行重复卡支付（与平台匹配）</td><td class="num">0 笔</td><td class="num">0.00</td><td>保留平台侧明细，银行侧剔除；不重复计入支出</td></tr>
 <tr><td>其他：platform_refund_duplicate</td><td class="num">0 笔</td><td class="num">0.00</td><td>内部流转，不计收支</td></tr>
 <tr><td>退款冲减（合计）</td><td>—</td><td class="num">218.00</td><td>冲减外部支出，不计收入；不重复冲减</td></tr>
@@ -780,9 +774,9 @@ th.num{text-align:right}
     </div>
     <div class="card">
       <div class="card-head"><h3>未匹配银行流水</h3><span class="card-sub">逐条列示与原因说明</span></div>
-      <div class="callout callout-ok"><p class="callout-title">未匹配银行流水为 0</p><p>所有银行流水均已匹配、归类或剔除；如存在平台侧未匹配卡支付，请见对账总览。</p></div>
+      <div class="callout callout-info"><p class="callout-title">未提供银行流水，未执行银行对账</p><p>没有可列示的未匹配银行流水，也不能据此认定银行流水已全部匹配。</p></div>
     </div>
-    <div class="callout callout-ok"><p class="callout-title">闭环校验通过</p><p>外部收入 − 外部支出 = 净结余 <strong>¥44,447.00</strong>；银行账面净变动（贷方 − 借方）= <strong>¥0.00</strong>。两者差额为 <strong>¥44,447.00</strong>，可能由平台钱包余额变动、现金存取、花呗额度与跨期结算等因素造成；若期初/期末余额未知，无法逐分闭环，需结合摘要说明理解。 摘要说明：银行流水 0 行；余额连续性未通过 0 行。</p></div>
+    <div class="callout callout-info"><p class="callout-title">银行对账未执行</p><p>未提供银行流水；银行对账（余额连续性校验）未执行。 仅依据已提供来源生成收支汇总，不据此判断银行余额是否连续，也不视为银行对账或校验已通过。</p></div>
   </section>
 
   <!-- 06 关键洞察与预算建议 -->
@@ -846,11 +840,11 @@ th.num{text-align:right}
     </div>
     <div class="card">
       <div class="card-head"><h3>口径说明</h3><span class="card-sub">与 methodology 一致的统一口径</span></div>
-      <ol class="scope-list"><li><strong>覆盖范围</strong>：本次分析覆盖 <strong>2025-01-01 至 2025-12-28</strong> 的账单（微信支付、支付宝）；银行流水截至 <strong>2025-12-28</strong>。</li><li><strong>外部现金流</strong>：仅统计本人与外部之间的真实收支；本人账户之间的搬钱（零钱提现、花呗还款、同名账户互转、ATM 存取现等）不计收入或支出；退款冲减原支出、不计收入；所有金额按分位四舍五入。</li><li><strong>微信口径</strong>：以账单「收/支」方向为准：原始收入 <strong>¥24,295.00</strong>、原始支出 <strong>¥9,089.00</strong>；退款 <strong>¥129.00</strong> 冲减支出（净支出 <strong>¥8,960.00</strong>）；零钱提现等中性交易 <strong>¥0.00</strong> 属内部流转，不计收入。</li><li><strong>支付宝口径</strong>：原始支出（明细）<strong>¥25,468.00</strong>，退款 <strong>¥89.00</strong> 冲减后净支出 <strong>¥25,379.00</strong>；不计收支 <strong>¥6,349.00</strong> 中，还款失败 <strong>¥260.00</strong> 完全不计；成功花呗还款 <strong>12 笔、¥6,000.00</strong> 属内部流转，不计支出；交易关闭与对应退款不双重冲减。</li><li><strong>银行口径</strong>：本次未纳入银行流水，报告仅覆盖平台侧数据。</li><li><strong>分类口径</strong>：按交易对方与商品说明进行语义分类，不直接沿用平台分类；每条交易全额归主分类，不做无依据拆分；无法判定的归入「其他支出 / 待分类」。</li><li><strong>匹配与去重</strong>：银行↔平台匹配采用「金额相等 + 时间窗口 + 对方/摘要」综合判断，同一笔只保留明细更全的平台侧；内部配对与未匹配项详见第五节。</li><li><strong>隐私</strong>：姓名脱敏为「用**」，银行卡号仅保留后四位；不展示完整卡号、账号、密码与邮箱；原始账单文件保留不动。</li><li><strong>声明</strong>：本报告为个人收支复盘，不构成投资、税务或信贷建议。</li></ol>
+      <ol class="scope-list"><li><strong>覆盖范围</strong>：本次分析覆盖 <strong>2025-01-01 至 2025-12-28</strong> 的账单（微信支付、支付宝）；未纳入银行流水，银行对账未执行。</li><li><strong>外部现金流</strong>：仅统计本人与外部之间的真实收支；本人账户之间的搬钱（零钱提现、花呗还款、同名账户互转、ATM 存取现等）不计收入或支出；退款冲减原支出、不计收入；所有金额按分位四舍五入。</li><li><strong>微信口径</strong>：以账单「收/支」方向为准：原始收入 <strong>¥24,295.00</strong>、原始支出 <strong>¥9,089.00</strong>；退款 <strong>¥129.00</strong> 冲减支出（净支出 <strong>¥8,960.00</strong>）；零钱提现等中性交易 <strong>¥0.00</strong> 属内部流转，不计收入。</li><li><strong>支付宝口径</strong>：原始支出（明细）<strong>¥25,468.00</strong>，退款 <strong>¥89.00</strong> 冲减后净支出 <strong>¥25,379.00</strong>；不计收支 <strong>¥6,349.00</strong> 中，还款失败 <strong>¥260.00</strong> 完全不计；成功花呗还款 <strong>12 笔、¥6,000.00</strong> 属内部流转，不计支出；交易关闭与对应退款不双重冲减。</li><li><strong>银行口径</strong>：本次未纳入银行流水，报告仅覆盖平台侧数据。</li><li><strong>分类口径</strong>：按交易对方与商品说明进行语义分类，不直接沿用平台分类；每条交易全额归主分类，不做无依据拆分；无法判定的归入「其他支出 / 待分类」。</li><li><strong>匹配与去重</strong>：银行↔平台匹配采用「金额相等 + 时间窗口 + 对方/摘要」综合判断，同一笔只保留明细更全的平台侧；内部配对与未匹配项详见第五节。</li><li><strong>隐私</strong>：姓名脱敏为「用户」，银行卡号仅保留后四位；不展示完整卡号、账号、密码与邮箱；原始账单文件保留不动。</li><li><strong>声明</strong>：本报告为个人收支复盘，不构成投资、税务或信贷建议。</li></ol>
     </div>
     <div class="card">
       <div class="card-head"><h3>局限与待改进</h3><span class="card-sub">阅读结论时请同时考虑</span></div>
-      <ul class="limit-list"><li>覆盖范围限于已提供的三源账单；现金、其他银行卡及未绑定平台的第三方支付未纳入。</li><li>平台交易时间与银行记账时间可能存在跨日或跨期差异，月度归属以各源原始时间为准。</li><li>分类依赖交易对方与商品说明，少量语义模糊的交易可能归入「其他支出 / 待分类」。</li><li>预算建议为基于本报告实际数据的测算，未考虑下一年度收入变化、价格波动与大额计划性支出。</li><li>报销回款与科研劳务可能具有跨期或专项性质，不等同于稳定可支配收入。</li><li>银行净变动与外部净结余之间的差异受平台钱包余额、花呗额度、现金存取与跨期结算影响；摘要未提供期初/期末余额时无法逐分闭环。</li></ul>
+      <ul class="limit-list"><li>覆盖范围限于实际纳入的 2 个来源（微信支付、支付宝）；现金、其他银行卡及未绑定平台的第三方支付未纳入。</li><li>未提供银行流水，银行对账（余额连续性校验）未执行；本报告仅反映已提供的平台账单，不代表银行侧余额已验证或对账已通过。</li><li>平台交易时间与银行记账时间可能存在跨日或跨期差异，月度归属以各源原始时间为准。</li><li>分类依赖交易对方与商品说明，少量语义模糊的交易可能归入「其他支出 / 待分类」。</li><li>预算建议为基于本报告实际数据的测算，未考虑下一年度收入变化、价格波动与大额计划性支出。</li><li>报销回款与科研劳务可能具有跨期或专项性质，不等同于稳定可支配收入。</li></ul>
     </div>
     <div class="card">
       <div class="card-head"><h3>数据一致性校验</h3><span class="card-sub">渲染器自动复算 · 金额容差 0.01 元 / 占比与储蓄率容差 0.5 个百分点</span></div>
@@ -881,14 +875,14 @@ th.num{text-align:right}
     <div class="card">
       <div class="card-head"><h3>复现方式与隐私说明</h3></div>
       <p class="card-sub">本报告由渲染器读取 <code>summary.json</code> 自动生成，未手工改写任何数字。重跑命令：</p>
-      <code class="repro">python3 &#x27;D:\AIWorkSpace\DSH-Finance\finance-agent-public\skills\income-expense-analyst\assets\render_report.py&#x27; --summary &#x27;_finance_tmp\demo_final\analysis\summary.json&#x27; --out-dir &#x27;_finance_tmp\demo_final\report&#x27; --basename &#x27;收支分析报告_2025&#x27;</code>
-      <p class="note-line">隐私说明：姓名脱敏为「用**」；报告不含完整卡号、账号、密码或邮箱；原始账单文件未改动。本报告为个人收支复盘，不构成投资、税务或信贷建议。</p>
+      <code class="repro">python3 skills/income-expense-analyst/assets/render_report.py --summary examples/demo_output/analysis/summary.json --out-dir examples/demo_output/report --basename &#x27;收支分析报告_2025&#x27; --demo</code>
+      <p class="note-line">隐私说明：姓名脱敏为「用户」；报告不含完整卡号、账号、密码或邮箱；原始账单文件未改动。本报告为个人收支复盘，不构成投资、税务或信贷建议。</p>
     </div>
   </section>
 </main>
 
 <footer class="footer">
-  <p class="footer-brand">2025 年收支分析报告 · 统计区间 2025-01-01 至 2025-12-28 · 生成于 2026-12-22 15:14 · 数据源 summary.json（2 个来源）</p>
+  <p class="footer-brand">2025 年收支分析报告 · 统计区间 2025-01-01 至 2025-12-28 · 生成于 2026-12-22 22:25 · 数据源 summary.json（2 个来源）</p>
   <p class="footer-sub">金额单位：人民币元 · 金额四舍五入到分，个别合计可能存在尾差 · 本报告不构成投资、税务或信贷建议。</p>
   <p class="footer-sub"><a href="#top">↑ 回到顶部</a></p>
 </footer>

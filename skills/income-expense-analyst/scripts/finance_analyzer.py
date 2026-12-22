@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""收支分析整理 —— 三源账单清洗、去重、分类、对账与账本生成。
+"""收支分析整理 —— 多源账单清洗、去重、分类、对账与账本生成。
 
 输入：微信支付账单 xlsx、支付宝交易明细 csv、银行流水 pdf（可选，支持加密）。
 输出：ledger.xlsx、summary.json、transactions.csv、build_notes.md。
@@ -1055,10 +1055,12 @@ def write_excel(path: Path, rows, agg, summary):
         widths(ws, [11, 9, 10, 9, 8, 13, 20, 22, 24, 40, 20, 16, 14, 10, 8, 16, 38])
         ws.freeze_panes = "A4"; ws.auto_filter.ref = f"A3:Q{last}"
 
-    # 对账
-    ws = sheet("对账"); title(ws, "三源对账与去重", 5)
-    header(ws, 3, ["项目", "笔数 / 数值", "金额", "说明", ""])
     rec = summary["reconciliation"]
+    # 对账
+    ws = sheet("对账")
+    recon_sheet_title = "银行流水对账与去重" if rec["bank_rows"] > 0 else "平台账单核对与去重"
+    title(ws, recon_sheet_title, 5)
+    header(ws, 3, ["项目", "笔数 / 数值", "金额", "说明", ""])
     recon_lines = [
         ("银行流水总行数", rec["bank_rows"], None, "输入银行流水记录数"),
         ("银行借方合计", None, rec["bank_debit"], "原始支出合计"),
@@ -1131,7 +1133,7 @@ def build_summary(rows, wx_meta, ali_meta, boc_meta, bank_info, agg, bank_raw, b
     period = {
         "start": min(dates) if dates else "",
         "end": max(dates) if dates else "",
-        "bank_end": max(bank_dates) if bank_dates else (max(dates) if dates else ""),
+        "bank_end": max(bank_dates) if bank_dates else "",
     }
     if top_cat:
         biggest = f"最大支出类别：{top_cat['category']}"
@@ -1197,14 +1199,27 @@ def build_summary(rows, wx_meta, ali_meta, boc_meta, bank_info, agg, bank_raw, b
         "bank_duplicate_payments": {"count": agg["dup_count"], "amount": f(agg["dup_amt"])},
         "cash": {"withdraw": f(agg["cash_out"]), "deposit": f(agg["cash_in"])},
     }
+    bank_records = boc_meta.get("records", 0) or 0
+    if bank_records > 0:
+        balance_check = {
+            "status": "passed" if bank_balance_mismatches == 0 else "failed",
+            "ok": bank_balance_mismatches == 0,
+            "detail": f"银行流水 {bank_records} 行；余额连续性未通过 {bank_balance_mismatches} 行。",
+        }
+    else:
+        balance_check = {
+            "status": "not_applicable",
+            "ok": None,
+            "detail": "未提供银行流水；银行对账（余额连续性校验）未执行。",
+        }
     rec = {
-        "bank_rows": boc_meta.get("records", 0), "bank_debit": f(q2(boc_meta.get("debit", ZERO))),
+        "bank_rows": bank_records, "bank_debit": f(q2(boc_meta.get("debit", ZERO))),
         "bank_credit": f(q2(boc_meta.get("credit", ZERO))), "bank_net_change": f(bank_net),
         "matched_bank_to_alipay": {"count": bank_info["matched_alipay"]["count"], "amount": f(bank_info["matched_alipay"]["amount"]), "note": "按相同金额与时间窗口匹配的银行/平台重复支付。"},
         "matched_bank_to_wechat": {"count": bank_info["matched_wechat"]["count"], "amount": f(bank_info["matched_wechat"]["amount"])},
         "unmatched_bank": [],
         "unmatched_platform_card_payments": {"count": len(unmatched), "amount": f(unmatched_amt), "note": "平台侧显示为银行卡支付，但银行流水未找到唯一匹配项。"},
-        "balance_check": {"ok": bank_balance_mismatches == 0, "detail": f"银行流水 {boc_meta.get('records', 0)} 行；余额连续性未通过 {bank_balance_mismatches} 行。"},
+        "balance_check": balance_check,
         "external_net": f(agg["net_surplus"]), "bank_external_net": f(bank_external_net),
         "bank_unique_gross": f(bank_unique_gross), "bank_unique_net": f(bank_unique_net), "bank_refunds": f(bank_refunds),
         "platform_refund_duplicate": {"count": bank_info["bank_weights"]["platform_refund_dup"][1], "amount": f(agg["platform_ref_dup"])},
@@ -1215,10 +1230,10 @@ def build_summary(rows, wx_meta, ali_meta, boc_meta, bank_info, agg, bank_raw, b
     }
 
     quality = []
-    if not boc_meta.get("skipped"):
+    if bank_records > 0:
         quality.append({"issue": "银行流水余额连续性校验", "impact": f"发现 {bank_balance_mismatches} 行余额不连续。", "handling": "不连续仅记录，不修改原始银行流水。"})
     else:
-        quality.append({"issue": "未包含银行流水", "impact": "当前报告仅统计微信支付与支付宝账单。", "handling": "如需完整统计，提供银行流水 PDF 或 --bank-json。"})
+        quality.append({"issue": "未包含银行流水", "impact": "未提供银行流水；银行对账（余额连续性校验）未执行，当前报告仅统计微信支付与支付宝账单。", "handling": "如需银行侧核对，提供银行流水 PDF 或 --bank-json。"})
     quality.append({"issue": "平台原始分类与统一分类不同", "impact": "部分类别由关键词与商品说明推断。", "handling": "transactions.csv 同时保留 raw_category 与最终分类，可在人工复核后调整。"})
     quality.append({"issue": "内部流转与退款", "impact": "平台汇总口径可能与净收支不同。", "handling": "退款冲减原支出；提现、还款、取现、存现列为内部流转，不计入外部收入/支出。"})
     if not bank_info.get("matched_alipay", {}).get("count") and boc_meta.get("records", 0):
@@ -1240,6 +1255,7 @@ def build_summary(rows, wx_meta, ali_meta, boc_meta, bank_info, agg, bank_raw, b
     summary = {
         "meta": {
             "generated_at": datetime.now().strftime("%Y-%m-%dT%H:%M:%S"),
+            "is_mock": bool(getattr(args, "demo", False)),
             "period": period,
             "profile": {"name": "用户", "bank_card": ""},
             "sources": [wx_meta, ali_meta] + ([] if boc_meta.get("skipped") else [boc_meta]),
@@ -1270,6 +1286,8 @@ def render_notes(summary, rows, args, bank_balance_mismatches):
     h = summary["headline"]; meta = summary["meta"]; rec = summary["reconciliation"]
     lines = []
     lines.append("# 收支分析整理 —— 构建说明（build_notes）\n")
+    if meta.get("is_mock"):
+        lines.append("> **MOCK 示例数据**：全部交易为虚构合成数据，仅用于功能演示，不代表真实账单结论。\n")
     lines.append(f"生成时间：{meta['generated_at']}。\n")
     lines.append("## 1. 数据来源\n")
     for s in meta["sources"]:
@@ -1286,9 +1304,14 @@ def render_notes(summary, rows, args, bank_balance_mismatches):
     lines.append("- 分类由关键词和平台原始分类共同判断；原始字段与最终字段都保留在 `transactions.csv`。")
     lines.append("")
     lines.append("## 4. 对账摘要\n")
-    lines.append(f"- 银行记录 {rec['bank_rows']} 条；借方 {rec['bank_debit']:.2f}，贷方 {rec['bank_credit']:.2f}。")
-    lines.append(f"- 匹配到平台的银行支付：支付宝 {rec['matched_bank_to_alipay']['count']} 笔，微信 {rec['matched_bank_to_wechat']['count']} 笔。")
-    lines.append(f"- 内部流转净额 {rec['internal_net']:.2f}；未观测净头寸差异 {rec['residual']:.2f}。")
+    balance_check = rec["balance_check"]
+    if balance_check["status"] == "not_applicable":
+        lines.append(f"- {balance_check['detail']}")
+    else:
+        lines.append(f"- 银行余额连续性校验：{'通过' if balance_check['ok'] else '未通过'}（{balance_check['detail']}）")
+        lines.append(f"- 银行记录 {rec['bank_rows']} 条；借方 {rec['bank_debit']:.2f}，贷方 {rec['bank_credit']:.2f}。")
+        lines.append(f"- 匹配到平台的银行支付：支付宝 {rec['matched_bank_to_alipay']['count']} 笔，微信 {rec['matched_bank_to_wechat']['count']} 笔。")
+        lines.append(f"- 内部流转净额 {rec['internal_net']:.2f}；未观测净头寸差异 {rec['residual']:.2f}。")
     lines.append("")
     lines.append("## 5. 数据质量与未决项\n")
     for q in summary.get("quality", []):
@@ -1314,6 +1337,7 @@ def main():
     ap.add_argument("--bank-json", default="", help="已解析的银行流水 JSON（调试/复核用；与 --bank 二选一）")
     ap.add_argument("--password", default="", help="银行 PDF 密码（如加密）")
     ap.add_argument("--skip-bank", action="store_true", help="不解析银行流水（仅微信+支付宝）")
+    ap.add_argument("--demo", action="store_true", help="合成演示数据标记：写入 meta.is_mock=true（仅用于仓库虚构样例）")
     ap.add_argument("--out-dir", default="work/output", help="输出目录")
     args = ap.parse_args()
     out = Path(args.out_dir); out.mkdir(parents=True, exist_ok=True)

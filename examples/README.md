@@ -10,7 +10,7 @@
 - `demo_output/analysis/`：分析脚本输出
   - `ledger.xlsx`：10 个工作表（总览、月度、分类、明细、内部流转、对账、数据质量、原始银行流水）
   - `summary.json`：报告摘要
-  - `transactions.csv`：150 条计入交易 + 内部/退款/不计收支记录
+  - `transactions.csv`：共 163 行；`include=True` 的 150 行（收入 27 + 支出 121 + 退款 2）计入统计，其余 13 行为 12 条内部流转 + 1 条不计收支；退款已包含在 150 行中
   - `build_notes.md`：口径与构建说明
 - `demo_output/report/`：由 `render_report.py` 生成的 2025 年 HTML/Markdown 报告
 
@@ -21,11 +21,13 @@ python examples/generate_mock_data.py --out-dir examples/mock_data
 python skills/income-expense-analyst/scripts/finance_analyzer.py \
   --wechat examples/mock_data/wechat_mock.xlsx \
   --alipay examples/mock_data/alipay_mock.csv \
-  --skip-bank --out-dir examples/demo_output/analysis
+  --skip-bank --demo --out-dir examples/demo_output/analysis
 python skills/income-expense-analyst/assets/render_report.py \
   --summary examples/demo_output/analysis/summary.json \
-  --out-dir examples/demo_output/report
+  --out-dir examples/demo_output/report --demo
 ```
+
+`--demo` 把该批纯虚构数据标记为 `meta.is_mock=true`；重新生成的 HTML/Markdown 报告顶部会显示 **MOCK 示例数据** 横幅。由于演示只提供微信与支付宝、没有银行流水，`balance_check.status` 是 `not_applicable`、`ok` 是 `null`，报告只做平台账单核对，不声称银行对账或三源闭环通过。
 
 ## 示例覆盖
 

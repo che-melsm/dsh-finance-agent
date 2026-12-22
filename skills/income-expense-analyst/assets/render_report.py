@@ -19,7 +19,7 @@
 ----
     python3 render_report.py --summary analysis/data/summary.json --out-dir analysis/report
     python3 render_report.py --summary analysis/report/mock/mock_summary.json \\
-        --out-dir analysis/report/mock --basename mock_report
+        --out-dir analysis/report/mock --basename mock_report --demo
 
 默认输出 ``收支分析报告_<年份>.html`` 与 ``收支分析报告_<年份>.md``。
 """
@@ -196,11 +196,16 @@ def as_str(value: Any, default: str = "") -> str:
     return default
 
 
+GENERIC_PROFILE_NAMES = {
+    "用户", "匿名", "本人", "账户", "个人", "客户", "昵称", "未提供", "示例", "示例用户", "测试",
+}
+
+
 def mask_name(name: Any) -> str:
     s = as_str(name)
     if not s:
         return "未提供"
-    if "*" in s:
+    if "*" in s or s in GENERIC_PROFILE_NAMES:
         return s
     if len(s) == 1:
         return s + "*"
@@ -667,13 +672,14 @@ SOURCE_STAT_LABELS = {
 }
 
 AUTO_LIMITATIONS = [
-    "覆盖范围限于已提供的三源账单；现金、其他银行卡及未绑定平台的第三方支付未纳入。",
     "平台交易时间与银行记账时间可能存在跨日或跨期差异，月度归属以各源原始时间为准。",
     "分类依赖交易对方与商品说明，少量语义模糊的交易可能归入「其他支出 / 待分类」。",
     "预算建议为基于本报告实际数据的测算，未考虑下一年度收入变化、价格波动与大额计划性支出。",
     "报销回款与科研劳务可能具有跨期或专项性质，不等同于稳定可支配收入。",
-    "银行净变动与外部净结余之间的差异受平台钱包余额、花呗额度、现金存取与跨期结算影响；摘要未提供期初/期末余额时无法逐分闭环。",
 ]
+AUTO_BANK_LIMITATION = "银行净变动与外部净结余之间的差异受平台钱包余额、花呗额度、现金存取与跨期结算影响；摘要未提供期初/期末余额时无法逐分闭环。"
+AUTO_NO_BANK_LIMITATION = "未提供银行流水，银行对账（余额连续性校验）未执行；本报告仅反映已提供的平台账单，不代表银行侧余额已验证或对账已通过。"
+NO_BANK_BALANCE_DETAIL = "未提供银行流水；银行对账（余额连续性校验）未执行。"
 
 SUBSCRIPTION_KEYWORDS = ("会员", "订阅", "续费", "网盘", "视频", "音乐", "自动续费", "VIP", "vip", "会员费")
 
@@ -1091,9 +1097,31 @@ def normalize_recon(raw_val: Any, sources: list[dict]) -> dict:
             unmatched.append({"date": "", "amount": Decimal("0"), "name": it.strip(), "memo": "", "reason": ""})
     unmatched_total = sum((x["amount"] for x in unmatched), Decimal("0"))
 
+    bank_covered = bool((bank_rows or 0) > 0 or (boc is not None and (boc.get("records") or 0) > 0))
     bc = as_dict(raw.get("balance_check"))
+    raw_status = as_str(bc.get("status")).lower()
     ok_val = bc.get("ok")
     ok: Optional[bool] = ok_val if isinstance(ok_val, bool) else None
+    detail = as_str(bc.get("detail"))
+    if not bank_covered:
+        # 没有银行流水时，零行/零差异不能视为校验通过；同时兼容旧摘要中的空泛 ok=true。
+        status = "not_applicable"
+        ok = None
+        detail = NO_BANK_BALANCE_DETAIL
+    elif raw_status in {"not_applicable", "skipped"}:
+        status = "not_applicable"
+        ok = None
+        detail = detail or NO_BANK_BALANCE_DETAIL
+    elif ok is True:
+        status = "passed"
+    elif ok is False:
+        status = "failed"
+    elif raw_status in {"passed", "failed"}:
+        status = raw_status
+        ok = raw_status == "passed"
+    else:
+        status = "unknown"
+        detail = detail or "摘要未提供银行对账结论，无法判断银行余额连续性是否已校验。"
 
     return {
         "present": present,
@@ -1105,7 +1133,7 @@ def normalize_recon(raw_val: Any, sources: list[dict]) -> dict:
         "unmatched_bank": unmatched,
         "unmatched_total": unmatched_total,
         "unmatched_platform_card_payments": pair("unmatched_platform_card_payments"),
-        "balance_check": {"ok": ok, "detail": as_str(bc.get("detail"))},
+        "balance_check": {"status": status, "ok": ok, "detail": detail},
     }
 
 
@@ -1269,11 +1297,16 @@ def build_auto_insights(model: dict) -> list[dict]:
         parts.append("花呗还款 " + count_amount(hb["count"], hb["amount"]))
     if parts:
         detail = "；".join(parts) + "。以上均为本人账户间流转，未计入收入或支出。"
-        ok = model["reconciliation"]["balance_check"].get("ok")
-        if ok is True:
-            detail += " 三源闭环校验通过。"
-        elif ok is False:
-            detail += " 三源闭环校验存在差异，详见第五节。"
+        status = model["reconciliation"]["balance_check"].get("status")
+        source_word = model.get("source_word", "")
+        if status == "passed":
+            detail += f" {source_word}闭环校验通过。"
+        elif status == "failed":
+            detail += f" {source_word}闭环校验存在差异，详见第五节。"
+        elif status == "not_applicable":
+            detail += " 银行对账未执行，详见第五节。" if model.get("has_bank_data") else " 未提供银行流水，银行对账未执行，详见第五节。"
+        elif status == "unknown":
+            detail += " 摘要未提供有效的对账结论，详见第五节。"
         ins.append({"title": "内部流转与对账", "detail": detail, "evidence": "internal_flows；reconciliation.balance_check"})
     return ins[:5]
 
@@ -1361,13 +1394,16 @@ def build_exec_bullets(model: dict) -> list[tuple[str, str]]:
             r.t("。")
     if model["has_flows"] or h["refund_total"] > 0:
         r.t("退款 ").b(fmt_yuan(h["refund_total"])).t(" 已冲减支出、内部流转 ").b(fmt_yuan(h["internal_transfer_total"])).t(" 不计入收支")
-        ok = model["reconciliation"]["balance_check"].get("ok")
-        if ok is True:
-            r.t("；三源闭环校验通过。")
-        elif ok is False:
-            r.t("；但三源闭环校验存在差异，详见第五节。")
+        status = model["reconciliation"]["balance_check"].get("status")
+        source_word = model.get("source_word", "")
+        if status == "passed":
+            r.t(f"；{source_word}闭环校验通过。")
+        elif status == "failed":
+            r.t(f"；但{source_word}闭环校验存在差异，详见第五节。")
+        elif status == "not_applicable":
+            r.t("；银行对账未执行。" if model.get("has_bank_data") else "；未提供银行流水，银行对账未执行。")
         else:
-            r.t("；摘要未提供闭环校验结论。")
+            r.t("；摘要未提供有效的闭环校验结论。")
     if r.empty():
         r.t("摘要未提供收入结构、退款与内部流转数据。")
     bullets.append(r.done())
@@ -1469,8 +1505,15 @@ def build_balance_check(model: dict) -> Optional[dict]:
             "h": "摘要未提供对账与银行净变动数据，无法进行闭环说明。",
             "m": "摘要未提供对账与银行净变动数据，无法进行闭环说明。",
         }
-    ok = rec["balance_check"].get("ok")
+    status = rec["balance_check"].get("status")
     detail = rec["balance_check"].get("detail", "")
+    if status == "not_applicable":
+        r = Rich()
+        r.t(detail or NO_BANK_BALANCE_DETAIL)
+        r.t(" 仅依据已提供来源生成收支汇总，不据此判断银行余额是否连续，也不视为银行对账或校验已通过。")
+        h_str, m_str = r.done()
+        return {"class": "callout-info", "title": "银行对账未执行", "h": h_str, "m": m_str}
+    ok = rec["balance_check"].get("ok")
     r = Rich()
     r.t("外部收入 − 外部支出 = 净结余 ").b(fmt_yuan(h["net_surplus"]))
     if h.get("bank_net_change") is not None:
@@ -1486,9 +1529,9 @@ def build_balance_check(model: dict) -> Optional[dict]:
     if ok is False:
         r.t(" 校验未通过：请核对未匹配清单、期初/期末余额假设与平台内部流转。")
     h_str, m_str = r.done()
-    if ok is True:
+    if status == "passed":
         cls, title = "callout-ok", "闭环校验通过"
-    elif ok is False:
+    elif status == "failed":
         cls, title = "callout-danger", "闭环校验存在差异"
     else:
         cls, title = "callout-info", "闭环校验（摘要未提供结论）"
@@ -1496,12 +1539,12 @@ def build_balance_check(model: dict) -> Optional[dict]:
 
 
 def build_security_note(model: dict) -> tuple[str, str]:
-    has_boc = any(s["id"] == "boc" for s in model["sources"])
+    has_boc = bool(model.get("has_bank_data"))
     r = Rich()
     if has_boc:
         r.t("银行流水 PDF 为加密文件，解析时使用用户提供的密码在本地内存中解密；密码与完整卡号、账号、邮箱不写入报告或日志，报告中卡号仅保留后四位（如有）。原始账单文件保留在工作目录，未做修改或删除。")
     else:
-        r.t("本次分析未纳入银行流水（或用户选择跳过）；报告仅覆盖平台侧数据，银行侧对账结论以摘要披露为准。原始账单文件保留在工作目录，未做修改或删除。")
+        r.t("本次分析未纳入银行流水（或用户选择跳过）；报告仅覆盖已提供的平台账单，银行对账未执行，不形成银行侧余额结论。原始账单文件保留在工作目录，未做修改或删除。")
     return r.done()
 
 
@@ -1536,10 +1579,13 @@ def build_scope_items(model: dict) -> list[tuple[str, str]]:
         else:
             r.t("（摘要未提供来源列表）")
         r.t("；")
-    if model["period"]["bank_end"]:
-        r.t("银行流水截至 ").b(model["period"]["bank_end"]).t("。")
+    if model.get("has_bank_data"):
+        if model["period"]["bank_end"]:
+            r.t("银行流水截至 ").b(model["period"]["bank_end"]).t("。")
+        else:
+            r.t("银行流水截止日未提供。")
     else:
-        r.t("银行流水截止日未提供。")
+        r.t("未纳入银行流水，银行对账未执行。")
     items.append(r.done())
 
     r = Rich()
@@ -1644,6 +1690,16 @@ def build_limitations(model: dict) -> list[tuple[str, str]]:
             if not r.empty():
                 items.append(r.done())
     if not items:
+        active_sources = [s for s in model["sources"] if s["records"] is None or s["records"] > 0]
+        r = Rich()
+        if active_sources:
+            r.t(f"覆盖范围限于实际纳入的 {len(active_sources)} 个来源（{'、'.join(s['name'] for s in active_sources)}）；现金、其他银行卡及未绑定平台的第三方支付未纳入。")
+        else:
+            r.t("覆盖范围限于摘要列出的账单来源；现金、其他银行卡及未绑定平台的第三方支付未纳入。")
+        items.append(r.done())
+        r = Rich()
+        r.t(AUTO_BANK_LIMITATION if model.get("has_bank_data") else AUTO_NO_BANK_LIMITATION)
+        items.append(r.done())
         for s in AUTO_LIMITATIONS:
             r = Rich()
             r.t(s)
@@ -2540,6 +2596,9 @@ def table_recon_metrics(model: dict) -> Optional[dict]:
     h = model["headline"]
     headers = [("项目", False), ("笔数 / 行数", True), ("金额（元）", True), ("说明", False)]
     rows: list[list[Cell]] = []
+    if not model.get("has_bank_data"):
+        rows.append([tc("银行流水对账"), dash_cell(), dash_cell(), tc("未提供银行流水；银行对账（余额连续性校验）未执行")])
+        return make_table(headers, rows, cls="t-wide")
     rows.append([tc("银行流水总行数"), count_cell(rec["bank_rows"], " 行") if rec["bank_rows"] is not None else dash_cell(), dash_cell(), tc("原始银行流水行数")])
     rows.append([tc("银行借方合计"), dash_cell(), money_cell(rec["bank_debit"]) if rec["bank_debit"] is not None else dash_cell(), tc("原始借方（支出方向）")])
     rows.append([tc("银行贷方合计"), dash_cell(), money_cell(rec["bank_credit"]) if rec["bank_credit"] is not None else dash_cell(), tc("原始贷方（收入方向）")])
@@ -2576,7 +2635,7 @@ def table_internal_flows(model: dict) -> Optional[dict]:
         note = "、".join(note_parts) + "；内部流转，不计收入" if note_parts else "内部流转，不计收入"
         rows.append([tc("微信零钱提现（零钱 → 银行卡）"), count_cell(wd["count"], " 笔") if wd["count"] is not None else dash_cell(), money_cell(amount) if amount is not None else dash_cell(), tc(note)])
     if hb["present"]:
-        rows.append([tc("支付宝花呗还款"), count_cell(hb["count"], " 笔") if hb["count"] is not None else dash_cell(), money_cell(hb["amount"]) if hb["amount"] is not None else dash_cell(), tc("与银行「支付宝-还款」对应；内部流转，不计支出")])
+        rows.append([tc("支付宝花呗还款"), count_cell(hb["count"], " 笔") if hb["count"] is not None else dash_cell(), money_cell(hb["amount"]) if hb["amount"] is not None else dash_cell(), tc("成功还款按内部流转处理，不计支出")])
     if dup["present"]:
         rows.append([tc("银行重复卡支付（与平台匹配）"), count_cell(dup["count"], " 笔") if dup["count"] is not None else dash_cell(), money_cell(dup["amount"]) if dup["amount"] is not None else dash_cell(), tc("保留平台侧明细，银行侧剔除；不重复计入支出")])
     for ex in flows["extras"]:
@@ -2747,14 +2806,10 @@ def build_model(raw: dict, ctx: dict) -> dict:
         or raw.get("is_mock")
         or raw.get("mock")
         or "mock" in Path(str(ctx.get("summary_path", ""))).name.lower()
+        or ctx.get("demo")
     )
 
     title = as_str(ctx.get("title")) or as_str(raw.get("title")) or as_str(raw_meta.get("title")) or f"{year} 年收支分析报告"
-    n_sources_pre = len(as_list(raw_meta.get("sources")))
-    source_word = {1: "单源", 2: "双源", 3: "三源"}.get(n_sources_pre, f"{n_sources_pre} 源" if n_sources_pre else "")
-    eyebrow = f"个人财务复盘 · {source_word}账单合并" if source_word else "个人财务复盘 · 账单合并"
-    subtitle = "从原始账单到可执行预算：收入结构、支出结构、三源对账与关键洞察。"
-
     sources = normalize_sources(raw_meta)
     if not sources:
         warnings.append({"level": "warn", "text": "meta.sources 缺失或为空，报告无法展示来源明细与原始汇总。"})
@@ -2767,6 +2822,27 @@ def build_model(raw: dict, ctx: dict) -> dict:
     top_merchants = normalize_merchants(raw.get("top_merchants"))
     flows = normalize_flows(raw.get("internal_flows"))
     recon = normalize_recon(raw.get("reconciliation"), sources)
+    active_sources = [s for s in sources if s["records"] is None or s["records"] > 0]
+    n_sources = len(active_sources)
+    source_word = {1: "单源", 2: "双源", 3: "三源"}.get(n_sources, f"{n_sources} 源" if n_sources else "")
+    has_bank_data = bool(
+        (recon["bank_rows"] or 0) > 0
+        or any(s["id"] == "boc" and (s["records"] or 0) > 0 for s in sources)
+    )
+    if has_bank_data:
+        recon_title = f"{source_word}对账与去重" if source_word else "银行流水对账与去重"
+        recon_short = f"{source_word}对账" if source_word else "银行流水对账"
+        recon_lead = "银行是资金清算层，不是可简单加总的独立收支：内部流转、退款冲减与银行↔平台重复项如何处理，以及余额连续性校验结果。"
+    else:
+        recon_title = "平台账单核对与去重"
+        recon_short = "平台账单核对"
+        recon_lead = "本次未纳入银行流水：仅核对已提供的平台账单收支汇总、退款冲减与内部流转；银行对账未执行，不能据此判断银行余额是否连续。"
+    eyebrow = f"个人财务复盘 · {source_word}账单合并" if source_word else "个人财务复盘 · 账单合并"
+    subtitle = f"从原始账单到可执行预算：收入结构、支出结构、{recon_short}与关键洞察。"
+    if active_sources:
+        sources_lead = f"本次报告实际纳入 {n_sources} 个来源（{'、'.join(s['name'] for s in active_sources)}）的原始规模与覆盖范围，以及从原始汇总到分析口径的调整过程。"
+    else:
+        sources_lead = "摘要未提供来源明细，无法展示各来源原始规模、覆盖范围与口径调整。"
     quality = normalize_quality(raw.get("quality"))
     supplied_insights = normalize_insights(raw.get("insights"))
 
@@ -2781,9 +2857,9 @@ def build_model(raw: dict, ctx: dict) -> dict:
             headline["withdrawal_fee"] = wd_fee
 
     # 来源 cleaned 合计
-    has_cleaned = bool(sources) and all(("cleaned_inflow" in s["nums"] and "cleaned_outflow" in s["nums"]) for s in sources)
-    cleaned_inflow_sum = sum((s["nums"].get("cleaned_inflow", Decimal("0")) for s in sources), Decimal("0")) if has_cleaned else None
-    cleaned_outflow_sum = sum((s["nums"].get("cleaned_outflow", Decimal("0")) for s in sources), Decimal("0")) if has_cleaned else None
+    has_cleaned = bool(active_sources) and all(("cleaned_inflow" in s["nums"] and "cleaned_outflow" in s["nums"]) for s in active_sources)
+    cleaned_inflow_sum = sum((s["nums"].get("cleaned_inflow", Decimal("0")) for s in active_sources), Decimal("0")) if has_cleaned else None
+    cleaned_outflow_sum = sum((s["nums"].get("cleaned_outflow", Decimal("0")) for s in active_sources), Decimal("0")) if has_cleaned else None
 
     # 扩展字段
     income_breakdown = normalize_breakdown(raw.get("income_breakdown"), total_hint_inc)
@@ -2801,7 +2877,8 @@ def build_model(raw: dict, ctx: dict) -> dict:
     model: dict[str, Any] = {
         "raw": raw,
         "raw_meta": raw_meta,
-        "sources": sources,
+        # records=0 的占位来源（例如空的银行文件）不参与来源计数与标题口径。
+        "sources": active_sources,
         "period": period,
         "period_text": period_text,
         "year": year,
@@ -2813,6 +2890,11 @@ def build_model(raw: dict, ctx: dict) -> dict:
         "title": title,
         "eyebrow": eyebrow,
         "subtitle": subtitle,
+        "source_word": source_word,
+        "has_bank_data": has_bank_data,
+        "recon_title": recon_title,
+        "recon_lead": recon_lead,
+        "sources_lead": sources_lead,
         "headline": headline,
         "monthly": monthly,
         "income_categories": income_categories,
@@ -2867,17 +2949,23 @@ def build_model(raw: dict, ctx: dict) -> dict:
     model["clean_sum"] = build_clean_sum(model)
 
     # 对账状态
-    ok = recon["balance_check"].get("ok")
-    if ok is True:
-        status = {"cls": "ok", "icon": "✓", "label": "三源闭环校验通过", "detail": recon["balance_check"].get("detail") or "外部收支与银行/平台流转差额已解释（详见 summary.reconciliation）。"}
-    elif ok is False:
-        status = {"cls": "bad", "icon": "!", "label": "三源闭环校验存在差异", "detail": recon["balance_check"].get("detail") or "存在未能解释的差额，请查看对账总览、未匹配银行流水与数据质量。"}
+    balance_status = recon["balance_check"].get("status")
+    balance_detail = recon["balance_check"].get("detail") or ""
+    if balance_status == "passed":
+        label = f"{source_word}闭环校验通过" if source_word else "银行余额连续性校验通过"
+        status = {"cls": "ok", "icon": "✓", "label": label, "detail": balance_detail or "外部收支与银行/平台流转差额已解释（详见 summary.reconciliation）。"}
+    elif balance_status == "failed":
+        label = f"{source_word}闭环校验存在差异" if source_word else "银行余额连续性校验存在差异"
+        status = {"cls": "bad", "icon": "!", "label": label, "detail": balance_detail or "存在未能解释的差额，请查看对账总览、未匹配银行流水与数据质量。"}
+    elif balance_status == "not_applicable":
+        label = "银行对账未执行" if has_bank_data else "银行对账未执行（未提供银行流水）"
+        status = {"cls": "neutral", "icon": "—", "label": label, "detail": balance_detail or NO_BANK_BALANCE_DETAIL}
     else:
-        status = {"cls": "unknown", "icon": "?", "label": "摘要未提供闭环校验结论", "detail": recon["balance_check"].get("detail") or "summary.reconciliation.balance_check 缺失或缺少 ok 字段，无法判断是否闭环；请以对账总览与未匹配清单为准。"}
+        status = {"cls": "unknown", "icon": "?", "label": "摘要未提供闭环校验结论", "detail": balance_detail or "summary.reconciliation.balance_check 缺失或缺少有效结论，无法判断是否闭环；请以对账总览与未匹配清单为准。"}
     chips: list[tuple[str, str]] = []
-    if headline.get("bank_net_change") is not None:
+    if has_bank_data and headline.get("bank_net_change") is not None:
         chips.append(("银行净变动", fmt_yuan(headline["bank_net_change"])))
-    if recon["present"]:
+    if has_bank_data and recon["present"]:
         chips.append(("未匹配银行", f"{len(recon['unmatched_bank'])} 行 / {fmt_yuan(recon['unmatched_total'])}"))
         if recon["unmatched_platform_card_payments"]["count"] is not None:
             chips.append(("平台卡支付未匹配", f"{recon['unmatched_platform_card_payments']['count']} 笔 / {fmt_yuan(recon['unmatched_platform_card_payments']['amount'] or 0)}"))
@@ -3172,12 +3260,15 @@ def build_placeholders(model: dict) -> dict[str, str]:
 
     # 顶部
     if model["is_mock"]:
-        placeholder["MOCK_BANNER"] = '<div class="mock-banner" role="alert"><span>MOCK</span>示例数据 · 仅用于渲染测试，不代表真实账单结论</div>'
+        placeholder["MOCK_BANNER"] = '<div class="mock-banner" role="alert"><span>MOCK 示例数据</span>全部交易为虚构合成数据，仅用于功能演示，不代表真实账单结论</div>'
     else:
         placeholder["MOCK_BANNER"] = ""
     placeholder["EYEBROW"] = e(model["eyebrow"])
     placeholder["TITLE"] = e(model["title"])
     placeholder["SUBTITLE"] = e(model["subtitle"])
+    placeholder["RECON_TITLE"] = e(model["recon_title"])
+    placeholder["RECON_LEAD"] = e(model["recon_lead"])
+    placeholder["SOURCES_LEAD"] = e(model["sources_lead"])
     placeholder["YEAR"] = e(model["year"])
     placeholder["NEXT_YEAR"] = e(model["next_year"])
     placeholder["COVER_META"] = "".join(
@@ -3256,6 +3347,8 @@ def build_placeholders(model: dict) -> dict[str, str]:
     placeholder["INTERNAL_FLOWS_TABLE"] = html_table_or_empty(tables.get("internal_flows"), "摘要未提供内部流转与退款数据。")
     if not rec["present"]:
         placeholder["UNMATCHED_BANK_TABLE"] = '<div class="empty">摘要未提供对账明细，无法列出未匹配银行流水。</div>'
+    elif not model.get("has_bank_data"):
+        placeholder["UNMATCHED_BANK_TABLE"] = '<div class="callout callout-info"><p class="callout-title">未提供银行流水，未执行银行对账</p><p>没有可列示的未匹配银行流水，也不能据此认定银行流水已全部匹配。</p></div>'
     elif not rec["unmatched_bank"]:
         placeholder["UNMATCHED_BANK_TABLE"] = '<div class="callout callout-ok"><p class="callout-title">未匹配银行流水为 0</p><p>所有银行流水均已匹配、归类或剔除；如存在平台侧未匹配卡支付，请见对账总览。</p></div>'
     else:
@@ -3325,7 +3418,7 @@ def render_markdown(model: dict) -> str:
     add(f"# {model['title']}")
     add()
     if model["is_mock"]:
-        add("> **MOCK 示例数据**：本文件仅用于渲染测试，不代表真实账单结论。")
+        add("> **MOCK 示例数据**：全部交易为虚构合成数据，仅用于功能演示，不代表真实账单结论。")
         add()
     add(f"- 统计区间：{model['period_text']}")
     acct = model["profile"]["name_masked"] + (f" · 储蓄卡 {model['profile']['card_masked']}" if model["profile"]["card_masked"] not in ("未提供", "") else "")
@@ -3487,8 +3580,8 @@ def render_markdown(model: dict) -> str:
             add(f"*{model['campus_note']}*")
         add()
 
-    # 五、三源对账与去重
-    add(md_section_heading("五", "三源对账与去重"))
+    # 五、对账与去重
+    add(md_section_heading("五", model["recon_title"]))
     add()
     st = model["recon_status"]
     add(f"> **对账状态：{st['label']}**")
@@ -3510,6 +3603,8 @@ def render_markdown(model: dict) -> str:
     add()
     if not rec["present"]:
         add("*摘要未提供对账明细，无法列出未匹配银行流水。*")
+    elif not model.get("has_bank_data"):
+        add("未提供银行流水，未执行银行对账：没有可列示的未匹配银行流水，也不能据此认定银行流水已全部匹配。")
     elif not rec["unmatched_bank"]:
         add("未匹配银行流水为 0：所有银行流水均已匹配、归类或剔除；如存在平台侧未匹配卡支付，请见对账总览。")
     else:
@@ -3637,33 +3732,59 @@ def sanitize_output(text: str, model: dict) -> str:
             for variant in {card, digits, spaced}:
                 if variant and variant != masked and len(variant) >= 8:
                     text = text.replace(variant, masked)
-    generic_names = {"用户", "匿名", "本人", "账户", "个人", "客户", "昵称", "未提供", "示例", "测试"}
-    if name and len(name) >= 2 and name not in generic_names and "*" not in name and not any(ch.isdigit() for ch in name):
+    if name and len(name) >= 2 and name not in GENERIC_PROFILE_NAMES and "*" not in name and not any(ch.isdigit() for ch in name):
         masked_name = mask_name(name)
         if masked_name != name:
             text = text.replace(name, masked_name)
     return text
 
 
-def display_path(path: Any) -> str:
+def _relative_posix(path: Any, base: Path) -> str:
     try:
-        return str(Path(path).resolve().relative_to(Path.cwd().resolve()))
-    except Exception:
-        return str(path)
+        return Path(path).resolve().relative_to(base).as_posix()
+    except (OSError, ValueError):
+        return ""
 
 
-def make_repro_command(summary_path: Path, out_dir: Path, basename: str) -> str:
-    renderer = display_path(Path(__file__).resolve())
+def display_path(path: Any) -> str:
+    """返回相对于当前目录或仓库根目录的 POSIX 路径；无法安全表示时返回空串。"""
+    renderer_abs = Path(__file__).resolve()
+    repo_root = renderer_abs.parents[3]
+    for base in (Path.cwd().resolve(), repo_root):
+        ref = _relative_posix(path, base)
+        if ref:
+            return ref
+    return ""
+
+
+def make_repro_command(summary_path: Path, out_dir: Path, basename: str, demo: bool = False) -> str:
+    """生成不含绝对路径的复现命令；仓库外路径用可替换占位符表示。"""
+    renderer_abs = Path(__file__).resolve()
+    repo_root = renderer_abs.parents[3]
+    renderer = summary_ref = out_ref = ""
+    for base in (Path.cwd().resolve(), repo_root):
+        r = _relative_posix(renderer_abs, base)
+        s = _relative_posix(summary_path, base)
+        o = _relative_posix(out_dir, base)
+        if r and s and o:
+            renderer, summary_ref, out_ref = r, s, o
+            break
+    if not renderer:
+        renderer = _relative_posix(renderer_abs, repo_root) or renderer_abs.name
+        summary_ref = _relative_posix(summary_path, repo_root) or "<summary.json 路径>"
+        out_ref = _relative_posix(out_dir, repo_root) or "<报告输出目录>"
     parts = [
         "python3",
         renderer,
         "--summary",
-        display_path(summary_path),
+        summary_ref,
         "--out-dir",
-        display_path(out_dir),
+        out_ref,
         "--basename",
         basename,
     ]
+    if demo:
+        parts.append("--demo")
     return " ".join(shlex.quote(p) for p in parts)
 
 
@@ -3676,7 +3797,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
             "示例：\n"
             "  python3 render_report.py --summary analysis/data/summary.json --out-dir analysis/report\n"
             "  python3 render_report.py --summary analysis/report/mock/mock_summary.json \\\n"
-            "      --out-dir analysis/report/mock --basename mock_report\n"
+            "      --out-dir analysis/report/mock --basename mock_report --demo\n"
             "\n"
             "退出码：0 成功；2 输入/模板读取失败。存在一致性差异时仍会生成报告，并在顶部与附录提示。"
         ),
@@ -3686,6 +3807,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument("--basename", default=None, help="输出文件名（不含扩展名）；默认 收支分析报告_<年份>")
     parser.add_argument("--template", default=str(DEFAULT_TEMPLATE), help="HTML 模板路径（默认：脚本同目录 report_template.html）")
     parser.add_argument("--title", default=None, help="报告标题（默认：<年份> 年收支分析报告）")
+    parser.add_argument("--demo", action="store_true", help="按合成演示数据处理：即使摘要未标记，也在报告中显示 MOCK 横幅")
     parser.add_argument("--max-merchants", type=int, default=12, help="Top 商家最多展示条数（默认 12）")
     parser.add_argument("--max-unmatched", type=int, default=20, help="未匹配银行流水最多展示条数（默认 20）")
     group = parser.add_mutually_exclusive_group()
@@ -3696,6 +3818,13 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    # Windows 的重定向/管道可能使用 GBK，报告中的 ¥ 等符号不可编码时不应让已生成的报告以非零码退出。
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(errors="replace")
+            except (OSError, ValueError):
+                pass
     args = parse_args(argv)
     summary_path = Path(args.summary)
     out_dir = Path(args.out_dir)
@@ -3740,7 +3869,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
         year = str(datetime.now().year)
     basename = args.basename or f"收支分析报告_{year}"
-    repro_command = make_repro_command(summary_path, out_dir, basename)
+    repro_command = make_repro_command(summary_path, out_dir, basename, demo=args.demo)
     ctx = {
         "summary_path": summary_path,
         "out_dir": out_dir,
@@ -3749,9 +3878,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "max_merchants": max(1, args.max_merchants),
         "max_unmatched": max(1, args.max_unmatched),
         "repro_command": repro_command,
+        "demo": args.demo,
     }
 
     model = build_model(raw, ctx)
+    if model["is_mock"]:
+        print("[render_report] 数据性质：MOCK 合成示例数据")
     html_out = out_dir / f"{basename}.html"
     md_out = out_dir / f"{basename}.md"
     wrote: list[Path] = []
