@@ -2,6 +2,26 @@
 
 一个运行在 DeepSeek Harness (DSH) 上的 Agent 预设与技能包，用于把微信支付、支付宝和银行流水整理成可复算的个人收支账本与分析报告。
 
+## 架构与数据流
+
+```mermaid
+flowchart LR
+    wx["微信账单 XLSX"] --> parse["账单解析与标准化"]
+    ali["支付宝账单 CSV"] --> parse
+    bank["银行流水 PDF / JSON（可选）"] --> parse
+    parse --> clean["清洗 · 去重 · 退款冲减 · 内部分类"]
+    clean --> agg["确定性 Python 汇总与对账"]
+    agg --> ledger["transactions.csv · ledger.xlsx · summary.json"]
+    ledger --> render["render_report.py"]
+    render --> report["HTML / Markdown 报告"]
+    agent["DSH Agent / income-expense-analyst skill"] -.调用工具.-> agg
+    agent -.调用工具.-> render
+    demo["虚构样例 + unittest"] -.验证.-> clean
+    demo -.验证.-> render
+```
+
+核心计算由可单独运行的 Python 脚本完成；Agent 负责编排调用，报告中的数字来自当前 `summary.json`。未提供银行流水时，对账状态为 `not_applicable`，不会显示为银行校验通过。
+
 ## 功能
 
 - 读取微信支付账单 `.xlsx`、支付宝交易明细 `.csv`，以及银行流水 `.pdf` 或预处理后的 `--bank-json`
