@@ -1,5 +1,7 @@
 # 收支分析整理 Agent
 
+[![CI](https://github.com/che-melsm/dsh-finance-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/che-melsm/dsh-finance-agent/actions/workflows/ci.yml)
+
 一个运行在 DeepSeek Harness (DSH) 上的 Agent 预设与技能包，用于把微信支付、支付宝和银行流水整理成可复算的个人收支账本与分析报告。
 
 ## 架构与数据流
@@ -116,6 +118,8 @@ python -m pip install -r requirements.txt
 ```bash
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
+
+GitHub Actions 在每次 push / pull request 上用 Python 3.11 安装 `requirements.txt` 并运行同一条命令（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）。
 
 ## 命令行
 
