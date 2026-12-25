@@ -235,6 +235,36 @@ class MockPipelineTest(unittest.TestCase):
         self.assertNotIn("MOCK 示例数据", md)
         self.assertNotIn('class="mock-banner"', html)
 
+    def test_single_bank_row_cannot_prove_balance_continuity(self) -> None:
+        bank = self.tmp / "one_row.json"
+        bank.write_text(json.dumps([{
+            "date": "2025-01-05", "time": "10:00:00",
+            "amount": 100, "balance": 1100, "name": "结息",
+        }]), encoding="utf-8")
+        out = self.tmp / "single_analysis"
+        self.run_python([
+            str(ANALYZER), "--wechat", str(self.mock_dir / "wechat_mock.xlsx"),
+            "--alipay", str(self.mock_dir / "alipay_mock.csv"),
+            "--bank-json", str(bank), "--out-dir", str(out), "--demo",
+        ])
+        summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+        rec = summary["reconciliation"]
+        self.assertEqual(rec["bank_rows"], 1)
+        self.assertEqual(rec["bank_credit"], 100)
+        self.assertEqual(rec["balance_check"]["status"], "not_applicable")
+        self.assertIsNone(rec["balance_check"]["ok"])
+        notes = (out / "build_notes.md").read_text(encoding="utf-8")
+        self.assertIn("仅 1 行", notes)
+        self.assertIn("银行记录 1 条", notes)
+        for case in ("single", "legacy-single"):
+            if case == "legacy-single":
+                rec["balance_check"] = {"ok": True, "status": "passed", "detail": "校验通过"}
+            for text in self.render_variant(case, summary):
+                self.assertIn("仅 1 行", text)
+                self.assertIn("银行对账未执行", text)
+                self.assertNotIn("闭环校验通过", text)
+                self.assertNotIn("未提供银行流水", text)
+
     def test_real_bank_rows_produce_passed_status(self) -> None:
         bank_rows = [
             {
