@@ -1108,6 +1108,11 @@ def normalize_recon(raw_val: Any, sources: list[dict]) -> dict:
         status = "not_applicable"
         ok = None
         detail = NO_BANK_BALANCE_DETAIL
+    elif bank_rows == 1:
+        # 旧摘要可能把没有相邻行可比较的单笔流水标记为通过。
+        status = "not_applicable"
+        ok = None
+        detail = "银行流水仅 1 行，无法比较相邻余额；银行余额连续性校验未执行。"
     elif raw_status in {"not_applicable", "skipped"}:
         status = "not_applicable"
         ok = None
