@@ -1200,7 +1200,13 @@ def build_summary(rows, wx_meta, ali_meta, boc_meta, bank_info, agg, bank_raw, b
         "cash": {"withdraw": f(agg["cash_out"]), "deposit": f(agg["cash_in"])},
     }
     bank_records = boc_meta.get("records", 0) or 0
-    if bank_records > 0:
+    if bank_records == 1:
+        balance_check = {
+            "status": "not_applicable",
+            "ok": None,
+            "detail": "银行流水仅 1 行，无法比较相邻余额；银行余额连续性校验未执行。",
+        }
+    elif bank_records > 1:
         balance_check = {
             "status": "passed" if bank_balance_mismatches == 0 else "failed",
             "ok": bank_balance_mismatches == 0,
@@ -1230,7 +1236,10 @@ def build_summary(rows, wx_meta, ali_meta, boc_meta, bank_info, agg, bank_raw, b
     }
 
     quality = []
-    if bank_records > 0:
+    if bank_records == 1:
+        quality.append({"issue": "银行流水余额连续性校验", "impact": balance_check["detail"],
+                        "handling": "保留该笔交易；需至少两行相邻流水才能校验。"})
+    elif bank_records > 1:
         quality.append({"issue": "银行流水余额连续性校验", "impact": f"发现 {bank_balance_mismatches} 行余额不连续。", "handling": "不连续仅记录，不修改原始银行流水。"})
     else:
         quality.append({"issue": "未包含银行流水", "impact": "未提供银行流水；银行对账（余额连续性校验）未执行，当前报告仅统计微信支付与支付宝账单。", "handling": "如需银行侧核对，提供银行流水 PDF 或 --bank-json。"})
@@ -1309,6 +1318,7 @@ def render_notes(summary, rows, args, bank_balance_mismatches):
         lines.append(f"- {balance_check['detail']}")
     else:
         lines.append(f"- 银行余额连续性校验：{'通过' if balance_check['ok'] else '未通过'}（{balance_check['detail']}）")
+    if rec["bank_rows"]:
         lines.append(f"- 银行记录 {rec['bank_rows']} 条；借方 {rec['bank_debit']:.2f}，贷方 {rec['bank_credit']:.2f}。")
         lines.append(f"- 匹配到平台的银行支付：支付宝 {rec['matched_bank_to_alipay']['count']} 笔，微信 {rec['matched_bank_to_wechat']['count']} 笔。")
         lines.append(f"- 内部流转净额 {rec['internal_net']:.2f}；未观测净头寸差异 {rec['residual']:.2f}。")
